@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8e1117">
+  <title>Akses Organisasi | SIMTS PW VIII Sumatera Utara</title>
+  <link rel="stylesheet" href="akses.css">
+</head>
+<body>
+  <header class="mast">
+    <a class="brand" href="index.html">
+      <img src="logo.png" alt="Logo Tapak Suci">
+      <span><b>SIMTS PW VIII</b><small>Tapak Suci Sumatera Utara</small></span>
+    </a>
+    <a class="back" href="index.html">← Kembali ke website</a>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <span class="eyebrow">SISTEM INFORMASI MANAJEMEN ORGANISASI</span>
+      <h1>Portal Akses Organisasi</h1>
+      <p>Masuk atau daftarkan akun pengelola Pimda, Cabang, dan Unit. Akun baru aktif setelah disetujui Super Admin PW VIII.</p>
+    </section>
+
+    <section class="auth-card">
+      <div class="tabs" role="tablist">
+        <button class="tab active" id="tabLogin" type="button">Masuk</button>
+        <button class="tab" id="tabRegister" type="button">Daftar akun wilayah</button>
+      </div>
+      <div id="notice" class="notice" role="status" hidden></div>
+
+      <form id="loginForm" class="form">
+        <h2>Masuk ke akun</h2>
+        <label>Nomor HP
+          <input name="phone" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx" autocomplete="username" required>
+        </label>
+        <label>Kata sandi
+          <input name="password" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
+        </label>
+        <button class="primary" type="submit">Masuk</button>
+        <p class="muted">Gunakan nomor HP dan kata sandi yang didaftarkan. Login hanya tersedia untuk akun yang telah disetujui PW.</p>
+      </form>
+
+      <form id="registerForm" class="form" hidden>
+        <h2>Pendaftaran akun wilayah</h2>
+        <label>Jenis akun
+          <select name="requested_role" id="roleSelect" required>
+            <option value="pimda_admin">Pengelola Pimda</option>
+            <option value="cabang_admin">Pengelola Cabang</option>
+            <option value="unit_admin">Pengelola Unit</option>
+          </select>
+        </label>
+        <label>Pilih wilayah
+          <select name="organization_id" id="orgSelect" required>
+            <option value="">Memuat daftar wilayah...</option>
+          </select>
+        </label>
+        <label>Nama lengkap
+          <input name="full_name" type="text" maxlength="120" placeholder="Nama pengelola" autocomplete="name" required>
+        </label>
+        <label>Nomor HP aktif
+          <input name="phone" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx" autocomplete="tel" required>
+        </label>
+        <label>Kata sandi
+          <input name="password" type="password" minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter" required>
+        </label>
+        <label>Ulangi kata sandi
+          <input name="password_confirm" type="password" minlength="8" autocomplete="new-password" placeholder="Ulangi kata sandi" required>
+        </label>
+        <button class="primary" type="submit">Kirim pendaftaran</button>
+        <p class="muted">Tidak menggunakan OTP. Pendaftaran akan menunggu persetujuan Super Admin PW VIII sebelum akun dapat digunakan.</p>
+      </form>
+    </section>
+
+    <section id="dashboard" class="dashboard" hidden>
+      <div class="dash-head">
+        <div><span class="eyebrow">AREA PENGELOLA</span><h2 id="welcome">Dashboard</h2><p id="roleInfo" class="muted"></p></div>
+        <button id="logoutBtn" class="secondary" type="button">Keluar</button>
+      </div>
+      <div id="adminPanel" hidden>
+        <div class="panel-title"><div><h3>Pendaftaran menunggu persetujuan</h3><p class="muted">Periksa wilayah dan identitas sebelum mengaktifkan akun.</p></div><button id="refreshRequests" class="secondary" type="button">Muat ulang</button></div>
+        <div id="requestsList" class="request-list"><p class="muted">Memuat permohonan...</p></div>
+        <section class="org-tools">
+          <h3>Tambah struktur wilayah</h3>
+          <p class="muted">Tambahkan Cabang di bawah Pimda atau Unit di bawah Cabang agar pengelolanya dapat mendaftar.</p>
+          <form id="orgForm" class="org-form">
+            <label>Tingkat
+              <select name="org_type" id="orgType">
+                <option value="cabang">Cabang</option>
+                <option value="unit">Unit</option>
+              </select>
+            </label>
+            <label>Wilayah induk
+              <select name="parent_id" id="parentSelect" required></select>
+            </label>
+            <label>Nama
+              <input name="name" maxlength="120" required placeholder="Nama Cabang atau Unit">
+            </label>
+            <button class="primary" type="submit">Tambah wilayah</button>
+          </form>
+          <div id="orgList" class="org-list"></div>
+        </section>
+      </div>
+      <div id="operatorPanel" class="operator-panel" hidden>
+        <h3>Status akun</h3>
+        <p>Akun organisasi aktif. Fitur pengelolaan anggota dan layanan akan ditambahkan pada tahap berikutnya.</p>
+      </div>
+    </section>
+
+    <footer>PW VIII Tapak Suci Putera Muhammadiyah · Sumatera Utara</footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="simts-config.js"></script>
+  <script src="akses.js"></script>
+</body>
+</html>
