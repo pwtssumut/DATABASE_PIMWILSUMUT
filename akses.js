@@ -2,7 +2,7 @@
 (() => {
   const cfg = window.SIMTS_CONFIG || {};
   const $ = (s, root=document) => root.querySelector(s);
-  const state = { sb:null, organizations:[], profile:null };
+  const state = { sb:null, organizations:[], profile:null, realtime:null };
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const roleLabels = {super_admin:'Super Admin PW',pimda_admin:'Pengelola Pimda',cabang_admin:'Pengelola Cabang',unit_admin:'Pengelola Unit'};
   const orgLabels = {pw:'Pimwil',pimda:'Pimda',cabang:'Cabang',unit:'Unit'};
@@ -89,7 +89,7 @@
     const admin=p.role==='super_admin';
     $('#adminPanel').hidden=!admin;
     $('#operatorPanel').hidden=admin;
-    if(admin){loadRequests();renderOrgList();}
+    if(admin){loadRequests();renderOrgList();subscribeAdminNotifications();}
   }
   async function login(e) {
     e.preventDefault();clearNotice();
@@ -132,7 +132,7 @@
       notify(message.includes('phone_provider_disabled')?'Fitur Phone provider belum diaktifkan di Supabase Auth. Aktifkan Phone provider dan nonaktifkan Confirm phone.':message,'error');
     } finally{button.disabled=false;button.textContent='Kirim pendaftaran';}
   }
-  async function loadRequests() {
+  function subscribeAdminNotifications() {\n    if(state.realtime) state.sb.removeChannel(state.realtime);\n    state.realtime=state.sb.channel('pw-account-requests')\n      .on('postgres_changes',{event:'INSERT',schema:'public',table:'account_requests'},payload=>{\n        loadRequests();\n        const req=payload.new||{};\n        notify('Ada pendaftaran akun baru yang perlu diperiksa.','warn');\n      })\n      .subscribe();\n  }\n  async function loadRequests() {
     $('#requestsList').innerHTML='<p class="muted">Memuat permohonan...</p>';
     const {data,error}=await state.sb.from('account_requests')
       .select('id,full_name,phone,requested_role,organization_id,status,created_at,organizations(name,org_type)')
