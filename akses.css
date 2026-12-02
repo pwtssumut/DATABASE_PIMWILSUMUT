@@ -51,3 +51,24 @@ footer{text-align:center;color:var(--muted);font-size:.75rem;padding:24px 0 0}
 @media(max-width:650px){.mast{padding:11px 14px}.brand img{width:44px;height:44px}.back{font-size:.76rem}.shell{padding:24px 12px 38px}.form{padding:20px 16px}.dashboard{padding:18px 14px}.request-card{align-items:flex-start;flex-direction:column}.request-actions{width:100%}.request-actions button{flex:1}.org-form{grid-template-columns:1fr 1fr}.org-form label:nth-child(3){grid-column:1/-1}.org-form .primary{grid-column:1/-1}}
 
 .org-fields{display:grid;gap:12px}.org-preview{margin:0;padding:12px 14px;border:1px dashed #d5b64b;border-radius:8px;background:#fffaf0;color:#7b171b;font-size:.85rem;font-weight:800;letter-spacing:.02em}.request-info strong{display:block;color:#8e1117;font-size:.88rem;margin-top:3px}
+
+/* Super Admin workspace */
+.shell{max-width:1240px}
+.admin-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px;margin-top:22px}
+.admin-menu{display:flex;flex-direction:column;gap:5px;border-right:1px solid var(--line);padding-right:15px}
+.admin-nav{text-align:left;border:0;background:transparent;padding:12px 13px;border-radius:8px;color:#536174;font:650 .86rem system-ui;cursor:pointer}
+.admin-nav:hover,.admin-nav.active{background:#fff5e6;color:var(--red)}
+.admin-nav.active{box-shadow:inset 3px 0 var(--gold)}
+.admin-content{min-width:0}
+.admin-section{display:none}.admin-section.active{display:block}
+.admin-section .panel-title{margin:0 0 18px}
+.stats-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stat-card{background:#fffaf1;border:1px solid #eee2cb;border-radius:10px;padding:16px;min-width:0}
+.stat-card small,.stat-card b{display:block}.stat-card small{color:var(--muted);font-size:.75rem}.stat-card b{font:700 1.8rem Georgia,serif;color:var(--red);margin-top:6px}
+.quick-note{margin-top:18px;border-left:3px solid var(--gold);background:#faf8f3;padding:16px 18px;border-radius:0 8px 8px 0}.quick-note b{color:var(--red)}.quick-note p{margin:5px 0 0;color:var(--muted);font-size:.85rem}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px}
+.admin-table{width:100%;border-collapse:collapse;font-size:.82rem;min-width:600px}.admin-table th,.admin-table td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left}.admin-table th{background:#faf6ed;color:#665638}.admin-table td{color:#445164}
+.record-list{display:grid;gap:10px;margin-top:15px}.record-card{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border:1px solid var(--line);border-radius:9px;padding:14px}.record-card b{display:block;color:var(--red)}.record-card p{margin:5px 0;color:#536174;font-size:.83rem}.record-card small{display:block;color:var(--muted);font-size:.75rem;margin-top:4px}.record-actions{display:flex;flex-wrap:wrap;gap:6px;flex:none}
+.content-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px;background:#faf8f3;border:1px solid var(--line);border-radius:10px;margin-bottom:16px}.content-form label{font-size:.8rem}.content-form label:nth-child(4){grid-column:1/-1}.content-form textarea{width:100%;padding:11px;border:1px solid #d8dfe7;border-radius:8px;font:inherit}.content-form input[type=checkbox]{width:auto}.content-form .check-label{display:flex;align-items:center;gap:8px}.content-form button{justify-self:start}
+@media(max-width:850px){.admin-layout{grid-template-columns:1fr;gap:14px}.admin-menu{border-right:0;border-bottom:1px solid var(--line);padding:0 0 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.admin-nav{font-size:.78rem;padding:10px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.record-card{flex-direction:column}.record-actions{width:100%}.record-actions button{flex:1}}
+@media(max-width:520px){.admin-menu{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.content-form{grid-template-columns:1fr}.content-form label:nth-child(4){grid-column:auto}.admin-section .panel-title{align-items:flex-start}.admin-section .panel-title button{font-size:.76rem;padding:9px}}
