@@ -56,3 +56,13 @@ Setelah itu, login melalui `akses.html` menggunakan nomor HP dan kata sandi yang
 - `simts-config.js` — URL proyek dan publishable key (aman untuk frontend).
 
 Jangan pernah menaruh `service_role` atau secret key di file frontend/GitHub.
+
+
+## Format nama resmi organisasi saat pendaftaran
+Pengurus mengisi nomor organisasi dan wilayah sendiri. Nama akan ditampilkan sebagai pratinjau dan dikirim ke Super Admin untuk diperiksa. Nama dan nomor baru diaktifkan setelah permohonan disetujui.
+
+- Pimda: `PIMPINAN DAERAH [NOMOR PIMDA] [KABUPATEN/KOTA]`. Pendaftar memilih data kabupaten/kota Pimda yang sudah tersedia, lalu mengisi nomor Pimda dan nama kabupaten/kota.
+- Cabang: `PIMPINAN CABANG [NOMOR CABANG] [KABUPATEN/KOTA]`. Pendaftar memilih Pimda induk, lalu mengisi nomor Cabang dan kabupaten/kota.
+- Unit: `UNIT LATIHAN [NOMOR UNIT] CABANG [NOMOR CABANG] PIMDA [NOMOR PIMDA]`. Pendaftar memilih Pimda dan Cabang induk; nomor Cabang dan Pimda diambil dari data induk yang sudah disetujui.
+
+Cabang dan Unit baru dibuat sebagai data nonaktif ketika pendaftaran dikirim. Keduanya baru aktif setelah Super Admin PW menyetujui akun. Dengan demikian, data wilayah yang belum diperiksa tidak dapat dipakai untuk pendaftaran turunan.
