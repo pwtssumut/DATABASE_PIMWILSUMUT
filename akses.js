@@ -86,7 +86,7 @@
     $('#welcome').textContent='Selamat datang, '+(p.full_name||'Pengelola');
     $('#roleInfo').textContent=(roleLabels[p.role]||p.role)+' · '+(o?.name||'PW VIII');
     const admin=p.role==='super_admin';$('#adminPanel').hidden=!admin;$('#operatorPanel').hidden=admin;
-    if(admin){loadRequests();renderOrgList();subscribeAdminNotifications();}
+    if(admin){loadRequests();renderOrgList();loadOverview();subscribeAdminNotifications();}
   }
   async function login(e){
     e.preventDefault();clearNotice();const f=new FormData(e.currentTarget);let phone;
@@ -135,8 +135,70 @@
   }
   async function addOrganization(e){
     e.preventDefault();const f=new FormData(e.currentTarget);
-    const {error}=await state.sb.from('organizations').insert({org_type:f.get('org_type'),parent_id:f.get('parent_id'),name:String(f.get('name')).trim()});
+    const {error}=await state.sb.from('organizations').insert({org_type:f.get('org_type'),parent_id:f.get('parent_id'),name:String(f.get('name')).trim(),code:String(f.get('code')||'').trim()||null});
     if(error){notify(error.message,'error');return;}e.currentTarget.reset();await loadOrganizations();notify('Wilayah berhasil ditambahkan.','success');
+  }
+  function switchAdminSection(key){
+    document.querySelectorAll('.admin-nav').forEach(b=>b.classList.toggle('active',b.dataset.section===key));
+    document.querySelectorAll('.admin-section').forEach(p=>p.classList.toggle('active',p.dataset.panel===key));
+    const loaders={overview:loadOverview,requests:loadRequests,organizations:loadOrganizations,members:loadMembers,services:loadServices,activities:loadActivities,announcements:loadAnnouncements,contacts:loadContacts};
+    if(loaders[key])loaders[key]();
+  }
+  async function loadOverview(){
+    const names=['organizations','members','profiles','account_requests','service_requests'];
+    const results=await Promise.all(names.map(t=>state.sb.from(t).select('id',{count:'exact',head:true})));
+    const vals=results.map(r=>r.count||0);
+    $('#statsGrid').innerHTML=[['Organisasi',vals[0]],['Anggota',vals[1]],['Akun Pengelola',vals[2]],['Permohonan Akun',vals[3]],['Permohonan Layanan',vals[4]]].map(x=>'<div class="stat-card"><small>'+x[0]+'</small><b>'+x[1]+'</b></div>').join('');
+  }
+  async function loadMembers(){
+    const el=$('#membersList');el.innerHTML='<tr><td colspan="5">Memuat data...</td></tr>';
+    const {data,error}=await state.sb.from('members').select('id,full_name,category,belt_level,nbts_number,organization_id').order('full_name').limit(250);
+    if(error){el.innerHTML='<tr><td colspan="5">'+esc(error.message)+'</td></tr>';return;}
+    el.innerHTML=data?.length?data.map(m=>'<tr><td>'+esc(m.full_name)+'</td><td>'+esc(m.category)+'</td><td>'+esc(m.belt_level)+'</td><td>'+esc(m.nbts_number||'-')+'</td><td>'+esc(org(m.organization_id)?.name||'-')+'</td></tr>').join(''):'<tr><td colspan="5">Belum ada data anggota. Data akan muncul setelah Pimda/Cabang/Unit mulai menginput anggota.</td></tr>';
+  }
+  const serviceLabels={rekom_kejuaraan:'Rekomendasi Kejuaraan',rekom_ijazah:'Rekomendasi Pengurusan Ijazah',mandat_aparatur:'Mandat Aparatur Pertandingan',rekom_ujian_pendekar:'Rekomendasi Ujian Pendekar'};
+  async function loadServices(){
+    const el=$('#servicesList');el.textContent='Memuat permohonan...';
+    const {data,error}=await state.sb.from('service_requests').select('id,request_number,requester_id,organization_id,service_type,subject,details,status,submitted_at,admin_note').order('submitted_at',{ascending:false}).limit(100);
+    if(error){el.textContent=error.message;return;}
+    if(!data?.length){el.innerHTML='<div class="empty">Belum ada permohonan layanan.</div>';return;}
+    const ids=[...new Set(data.map(x=>x.requester_id))];
+    const {data:profiles}=await state.sb.from('profiles').select('id,full_name,phone').in('id',ids);
+    const byId=Object.fromEntries((profiles||[]).map(p=>[p.id,p]));
+    el.innerHTML=data.map(x=>{const p=byId[x.requester_id]||{};return '<article class="record-card"><div><b>'+esc(x.subject)+'</b><p>'+esc(serviceLabels[x.service_type]||x.service_type)+' · '+esc(org(x.organization_id)?.name||'Organisasi')+'</p><small>Pemohon: '+esc(p.full_name||'Pengelola')+' · '+esc(p.phone||'')+' · '+new Date(x.submitted_at).toLocaleString('id-ID')+'</small><small>Status: <strong>'+esc(x.status)+'</strong></small><p>'+esc(x.details||'')+'</p></div><div class="record-actions"><button class="secondary" data-service-status="in_review" data-id="'+esc(x.id)+'">Proses</button><button class="secondary" data-service-status="approved" data-id="'+esc(x.id)+'">Setujui</button><button class="reject" data-service-status="rejected" data-id="'+esc(x.id)+'">Tolak</button></div></article>';}).join('');
+  }
+  async function updateServiceStatus(id,status){
+    const {error}=await state.sb.from('service_requests').update({status,reviewed_by:state.profile.id,reviewed_at:new Date().toISOString(),admin_note:status==='rejected'?(prompt('Alasan penolakan (opsional):')||'Permohonan belum dapat disetujui.') : null}).eq('id',id);
+    if(error)throw error;notify('Status permohonan diperbarui.','success');await loadServices();
+  }
+  async function loadActivities(){
+    const el=$('#activitiesAdminList');el.textContent='Memuat kegiatan...';
+    const {data,error}=await state.sb.from('activities').select('id,title,location,starts_at,published').order('starts_at',{ascending:false}).limit(100);
+    if(error){el.textContent=error.message;return;}
+    el.innerHTML=data?.length?data.map(x=>'<article class="record-card"><div><b>'+esc(x.title)+'</b><small>'+esc(x.location||'-')+' · '+esc(x.starts_at?new Date(x.starts_at).toLocaleString('id-ID'):'Waktu belum ditentukan')+' · '+(x.published?'Dipublikasikan':'Draft')+'</small></div></article>').join(''):'<div class="empty">Belum ada kegiatan.</div>';
+  }
+  async function saveActivity(e){
+    e.preventDefault();const f=new FormData(e.currentTarget);
+    const row={title:String(f.get('title')).trim(),location:String(f.get('location')||'').trim()||null,starts_at:f.get('starts_at')?new Date(f.get('starts_at')).toISOString():null,description:String(f.get('description')||'').trim()||null,published:f.get('published')==='on',created_by:state.profile.id};
+    const {error}=await state.sb.from('activities').insert(row);if(error){notify(error.message,'error');return;}e.currentTarget.reset();notify('Kegiatan berhasil disimpan.','success');await loadActivities();
+  }
+  async function loadAnnouncements(){
+    const el=$('#announcementsAdminList');el.textContent='Memuat berita...';
+    const {data,error}=await state.sb.from('announcements').select('id,title,summary,published,published_at').order('created_at',{ascending:false}).limit(100);
+    if(error){el.textContent=error.message;return;}
+    el.innerHTML=data?.length?data.map(x=>'<article class="record-card"><div><b>'+esc(x.title)+'</b><p>'+esc(x.summary||'')+'</p><small>'+(x.published?'Dipublikasikan':'Draft')+'</small></div></article>').join(''):'<div class="empty">Belum ada berita atau pengumuman.</div>';
+  }
+  async function saveAnnouncement(e){
+    e.preventDefault();const f=new FormData(e.currentTarget),title=String(f.get('title')).trim();
+    const slug=title.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+Date.now().toString().slice(-6);
+    const published=f.get('published')==='on';
+    const row={title,slug,summary:String(f.get('summary')||'').trim()||null,body:String(f.get('body')||'').trim()||null,published,published_at:published?new Date().toISOString():null,author_id:state.profile.id};
+    const {error}=await state.sb.from('announcements').insert(row);if(error){notify(error.message,'error');return;}e.currentTarget.reset();notify('Berita berhasil disimpan.','success');await loadAnnouncements();
+  }
+  async function loadContacts(){
+    const el=$('#contactsList');const {data,error}=await state.sb.from('organization_contacts').select('id,label,phone,contact_type,is_primary,is_active,organization_id').order('created_at');
+    if(error){el.textContent=error.message;return;}
+    el.innerHTML=data?.length?data.map(x=>'<div class="record-card"><div><b>'+esc(x.label)+'</b><small>'+esc(x.phone)+' · '+esc(org(x.organization_id)?.name||'PW VIII')+' · '+(x.is_active?'Aktif':'Nonaktif')+'</small></div></div>').join(''):'<div class="empty">Belum ada kontak yang dicatat di tabel kontak organisasi.</div>';
   }
   async function logout(){
     const {error}=await state.sb.auth.signOut();if(error){notify(error.message,'error');return;}
@@ -150,7 +212,7 @@
     ['pimdaSelect','unitParent','orgLocation'].forEach(id=>$('#'+id).addEventListener('change',updateOrgPreview));
     $('#registerForm').addEventListener('input',e=>{if(e.target.id==='orgNumber'||e.target.id==='orgLocation')updateOrgPreview();});
     $('#loginForm').addEventListener('submit',login);$('#registerForm').addEventListener('submit',register);
-    $('#refreshRequests').addEventListener('click',loadRequests);$('#logoutBtn').addEventListener('click',logout);$('#orgForm').addEventListener('submit',addOrganization);
+    document.querySelectorAll('.admin-nav').forEach(b=>b.addEventListener('click',()=>switchAdminSection(b.dataset.section)));\n    $('#refreshOverview').addEventListener('click',loadOverview);\n    document.querySelectorAll('[data-refresh]').forEach(b=>b.addEventListener('click',()=>switchAdminSection(b.dataset.refresh)));\n    $('#activityForm').addEventListener('submit',saveActivity);$('#announcementForm').addEventListener('submit',saveAnnouncement);\n    $('#servicesList').addEventListener('click',async e=>{const b=e.target.closest('[data-service-status]');if(!b)return;b.disabled=true;try{await updateServiceStatus(b.dataset.id,b.dataset.serviceStatus);}catch(err){notify(err.message,'error');b.disabled=false;}});\n    $('#refreshRequests').addEventListener('click',loadRequests);$('#logoutBtn').addEventListener('click',logout);$('#orgForm').addEventListener('submit',addOrganization);
     $('#requestsList').addEventListener('click',async e=>{const b=e.target.closest('[data-review]');if(!b)return;const card=b.closest('[data-request]');b.disabled=true;try{await reviewRequest(card.dataset.request,b.dataset.review==='approve');}catch(err){notify(err.message,'error');b.disabled=false;}});
   }
   async function boot(){
