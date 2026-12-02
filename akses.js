@@ -1,192 +1,160 @@
 'use strict';
 (() => {
-  const cfg = window.SIMTS_CONFIG || {};
-  const $ = (s, root=document) => root.querySelector(s);
-  const state = { sb:null, organizations:[], profile:null, realtime:null };
-  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const roleLabels = {super_admin:'Super Admin PW',pimda_admin:'Pengelola Pimda',cabang_admin:'Pengelola Cabang',unit_admin:'Pengelola Unit'};
-  const orgLabels = {pw:'Pimwil',pimda:'Pimda',cabang:'Cabang',unit:'Unit'};
-  function notify(message, type='info') {
-    const box=$('#notice'); box.textContent=message; box.className='notice '+type; box.hidden=false;
+  const cfg=window.SIMTS_CONFIG||{};
+  const $=s=>document.querySelector(s);
+  const state={sb:null,organizations:[],profile:null,realtime:null};
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const roleLabels={super_admin:'Super Admin PW',pimda_admin:'Pengelola Pimda',cabang_admin:'Pengelola Cabang',unit_admin:'Pengelola Unit'};
+  const orgLabels={pw:'Pimwil',pimda:'Pimda',cabang:'Cabang',unit:'Unit'};
+  function notify(msg,type='info'){const n=$('#notice');n.textContent=msg;n.className='notice '+type;n.hidden=false;}
+  function clearNotice(){const n=$('#notice');n.hidden=true;n.textContent='';}
+  function normalizePhone(v){let p=String(v||'').replace(/[\s().-]/g,'');if(p.startsWith('08'))p='+62'+p.slice(1);else if(p.startsWith('8'))p='+62'+p;else if(p.startsWith('62'))p='+'+p;if(!/^\+[1-9]\d{7,14}$/.test(p))throw new Error('Nomor HP tidak valid. Gunakan nomor Indonesia, misalnya 08xxxxxxxxxx.');return p;}
+  function setTab(tab){const login=tab==='login';$('#tabLogin').classList.toggle('active',login);$('#tabRegister').classList.toggle('active',!login);$('#loginForm').hidden=!login;$('#registerForm').hidden=login;clearNotice();}
+  function org(id){return state.organizations.find(x=>x.id===id);}
+  function fillSelect(el,rows,placeholder){el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name+(x.code?' · No. '+x.code:''))+'</option>').join('');}
+  async function loadOrganizations(){
+    const {data,error}=await state.sb.from('organizations').select('id,name,code,org_type,parent_id,is_active').order('name');
+    if(error)throw error;state.organizations=data||[];
+    const pimdas=state.organizations.filter(x=>x.org_type==='pimda'&&x.is_active);
+    fillSelect($('#pimdaSelect'),pimdas,'Pilih Pimda/kabupaten/kota...');
+    fillSelect($('#cabangParent'),pimdas,'Pilih Pimda induk...');
+    fillSelect($('#unitPimda'),pimdas,'Pilih Pimda induk...');
+    updateUnitCabang();updateOrgPreview();renderOrgList();
   }
-  function clearNotice(){const box=$('#notice');box.hidden=true;box.textContent='';}
-  function normalizePhone(value) {
-    let p=String(value||'').replace(/[\s().-]/g,'');
-    if(p.startsWith('08')) p='+62'+p.slice(1);
-    else if(p.startsWith('8')) p='+62'+p;
-    else if(p.startsWith('62')) p='+'+p;
-    if(!/^\+[1-9]\d{7,14}$/.test(p)) throw new Error('Nomor HP tidak valid. Gunakan nomor Indonesia, misalnya 08xxxxxxxxxx.');
-    return p;
+  function updateUnitCabang(){
+    const parent=$('#unitPimda').value;
+    const rows=state.organizations.filter(x=>x.org_type==='cabang'&&x.is_active&&x.parent_id===parent);
+    fillSelect($('#unitParent'),rows,parent?'Pilih Cabang induk...':'Pilih Pimda terlebih dahulu...');
   }
-  function setTab(which) {
-    const login=which==='login';
-    $('#tabLogin').classList.toggle('active',login);
-    $('#tabRegister').classList.toggle('active',!login);
-    $('#loginForm').hidden=!login;
-    $('#registerForm').hidden=login;
-    clearNotice();
+  function updateOrgFields(){
+    const role=$('#roleSelect').value;
+    $('#pimdaFields').hidden=role!=='pimda_admin';
+    $('#cabangFields').hidden=role!=='cabang_admin';
+    $('#unitFields').hidden=role!=='unit_admin';
+    $('#orgLocationLabel').hidden=role==='unit_admin';
+    $('#orgNumberLabel').innerHTML=(role==='pimda_admin'?'Nomor Pimda':role==='cabang_admin'?'Nomor Cabang':'Nomor Unit')+'<input name="organization_code" id="orgNumber" type="text" maxlength="20" placeholder="Masukkan nomor sesuai ketetapan" required>';
+    if(role==='unit_admin')$('#orgLocationLabel').hidden=true;
+    else $('#orgLocationLabel').hidden=false;
+    updateOrgPreview();
   }
-  function parentName(org) {
-    const p=state.organizations.find(x=>x.id===org.parent_id);
-    return p ? p.name : '';
-  }
-  async function loadOrganizations() {
-    const {data,error}=await state.sb.from('organizations').select('id,name,org_type,parent_id,is_active').eq('is_active',true).order('name');
-    if(error) throw error;
-    state.organizations=data||[];
-    updateOrgSelect();
-    updateParentSelect();
-    renderOrgList();
-  }
-  function updateOrgSelect() {
-    const type=$('#roleSelect').value;
-    const expected={pimda_admin:'pimda',cabang_admin:'cabang',unit_admin:'unit'}[type];
-    const rows=state.organizations.filter(x=>x.org_type===expected);
-    $('#orgSelect').innerHTML='<option value="">Pilih wilayah...</option>'+rows.map(x=>{
-      const parent=parentName(x);
-      return '<option value="'+esc(x.id)+'">'+esc(x.name+(parent?' — '+parent:''))+'</option>';
-    }).join('');
-    if(!rows.length) $('#orgSelect').innerHTML='<option value="">Belum ada data '+orgLabels[expected]+'</option>';
-  }
-  function updateParentSelect() {
-    const type=$('#orgType').value;
-    const expected=type==='cabang'?'pimda':'cabang';
-    const rows=state.organizations.filter(x=>x.org_type===expected);
-    $('#parentSelect').innerHTML='<option value="">Pilih '+orgLabels[expected]+' induk...</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');
-  }
-  function renderOrgList() {
-    const list=state.organizations.filter(x=>x.org_type==='cabang'||x.org_type==='unit');
-    $('#orgList').innerHTML=list.length?list.map(x=>'<div class="org-row"><span><b>'+esc(x.name)+'</b><small>'+esc(orgLabels[x.org_type])+' · '+esc(parentName(x))+'</small></span></div>').join(''):'<p class="muted">Belum ada Cabang atau Unit yang didaftarkan.</p>';
-  }
-  async function refreshSession() {
-    const {data:{session},error}=await state.sb.auth.getSession();
-    if(error) throw error;
-    if(!session){state.profile=null;showSignedOut();return;}
-    const {data:profile,error:profileError}=await state.sb.from('profiles').select('id,full_name,phone,role,status,organization_id').eq('id',session.user.id).maybeSingle();
-    if(profileError) throw profileError;
-    if(!profile || profile.status!=='approved') {
-      await state.sb.auth.signOut();
-      state.profile=null;
-      showSignedOut();
-      notify(profile?.status==='rejected'?'Pendaftaran akun ditolak. Silakan hubungi Super Admin PW.':'Akun Anda masih menunggu persetujuan Super Admin PW. Login belum diaktifkan.','warn');
-      return;
+  function updateOrgPreview(){
+    const role=$('#roleSelect').value,num=($('#orgNumber')?.value||'').trim(),loc=($('#orgLocation')?.value||'').trim();
+    let name='Lengkapi nomor dan wilayah untuk melihat nama resmi.';
+    if(role==='pimda_admin'&&num&&loc)name='PIMPINAN DAERAH '+num+' '+loc.toUpperCase();
+    if(role==='cabang_admin'&&num&&loc)name='PIMPINAN CABANG '+num+' '+loc.toUpperCase();
+    if(role==='unit_admin'&&num){
+      const c=org($('#unitParent').value),p=c?org(c.parent_id):null;
+      if(c&&p)name='UNIT LATIHAN '+num+' CABANG '+(c.code||c.name)+' PIMDA '+(p.code||p.name);
     }
-    state.profile=profile;
-    showDashboard();
+    $('#orgNamePreview').textContent=name;
   }
-  function showSignedOut() {
-    $('#dashboard').hidden=true;
-    $('.auth-card').hidden=false;
-    $('#btnAuth')?.remove();
+  function getRegistrationOrg(f){
+    const role=f.get('requested_role'),number=String(f.get('organization_code')||'').trim();
+    if(!number)throw new Error('Nomor Pimda/Cabang/Unit wajib diisi.');
+    let parent=null,organization=null,name='';
+    if(role==='pimda_admin'){
+      organization=$('#pimdaSelect').value;
+      const loc=String($('#orgLocation').value||'').trim();
+      if(!organization||!loc)throw new Error('Pilih Pimda dan isi kabupaten/kota.');
+      name='PIMPINAN DAERAH '+number+' '+loc.toUpperCase();
+    }else if(role==='cabang_admin'){
+      parent=$('#cabangParent').value;
+      const loc=String($('#orgLocation').value||'').trim();
+      if(!parent||!loc)throw new Error('Pilih Pimda induk dan isi kabupaten/kota Cabang.');
+      name='PIMPINAN CABANG '+number+' '+loc.toUpperCase();
+    }else{
+      parent=$('#unitParent').value;
+      const cabang=org(parent),pimda=cabang?org(cabang.parent_id):null;
+      if(!parent||!cabang||!pimda)throw new Error('Pilih Pimda dan Cabang induk Unit yang benar.');
+      name='UNIT LATIHAN '+number+' CABANG '+(cabang.code||cabang.name)+' PIMDA '+(pimda.code||pimda.name);
+    }
+    return {organization_id:organization,parent_organization_id:parent,organization_code:number,organization_name:name};
   }
-  function showDashboard() {
-    $('.auth-card').hidden=true;
-    $('#dashboard').hidden=false;
-    const p=state.profile;
-    const org=state.organizations.find(x=>x.id===p.organization_id);
+  async function refreshSession(){
+    const {data:{session},error}=await state.sb.auth.getSession();if(error)throw error;
+    if(!session){state.profile=null;showSignedOut();return;}
+    const {data:p,error:e}=await state.sb.from('profiles').select('id,full_name,phone,role,status,organization_id').eq('id',session.user.id).maybeSingle();if(e)throw e;
+    if(!p||p.status!=='approved'){await state.sb.auth.signOut();state.profile=null;showSignedOut();notify(p?.status==='rejected'?'Pendaftaran ditolak. Hubungi Super Admin PW.':'Akun masih menunggu persetujuan Super Admin PW.','warn');return;}
+    state.profile=p;showDashboard();
+  }
+  function showSignedOut(){$('#dashboard').hidden=true;$('.auth-card').hidden=false;}
+  function showDashboard(){
+    $('.auth-card').hidden=true;$('#dashboard').hidden=false;
+    const p=state.profile,o=org(p.organization_id);
     $('#welcome').textContent='Selamat datang, '+(p.full_name||'Pengelola');
-    $('#roleInfo').textContent=(roleLabels[p.role]||p.role)+' · '+(org?.name||'PW VIII');
-    const admin=p.role==='super_admin';
-    $('#adminPanel').hidden=!admin;
-    $('#operatorPanel').hidden=admin;
+    $('#roleInfo').textContent=(roleLabels[p.role]||p.role)+' · '+(o?.name||'PW VIII');
+    const admin=p.role==='super_admin';$('#adminPanel').hidden=!admin;$('#operatorPanel').hidden=admin;
     if(admin){loadRequests();renderOrgList();subscribeAdminNotifications();}
   }
-  async function login(e) {
-    e.preventDefault();clearNotice();
-    const f=new FormData(e.currentTarget);
-    let phone;
+  async function login(e){
+    e.preventDefault();clearNotice();const f=new FormData(e.currentTarget);let phone;
     try{phone=normalizePhone(f.get('phone'));}catch(err){notify(err.message,'error');return;}
-    const button=e.currentTarget.querySelector('button[type=submit]');button.disabled=true;button.textContent='Memeriksa...';
-    try {
-      const {error}=await state.sb.auth.signInWithPassword({phone,password:f.get('password')});
-      if(error) throw error;
-      await refreshSession();
-      if(state.profile) notify('Berhasil masuk.','success');
-    } catch(err){notify(err.message||'Login gagal.','error');}
-    finally{button.disabled=false;button.textContent='Masuk';}
+    const b=e.currentTarget.querySelector('button[type=submit]');b.disabled=true;b.textContent='Memeriksa...';
+    try{const {error}=await state.sb.auth.signInWithPassword({phone,password:f.get('password')});if(error)throw error;await refreshSession();if(state.profile)notify('Berhasil masuk.','success');}
+    catch(err){notify(err.message||'Login gagal.','error');}finally{b.disabled=false;b.textContent='Masuk';}
   }
-  async function register(e) {
-    e.preventDefault();clearNotice();
-    const f=new FormData(e.currentTarget);
+  async function register(e){
+    e.preventDefault();clearNotice();const f=new FormData(e.currentTarget);
     if(f.get('password')!==f.get('password_confirm')){notify('Konfirmasi kata sandi tidak sama.','error');return;}
-    let phone;
-    try{phone=normalizePhone(f.get('phone'));}catch(err){notify(err.message,'error');return;}
-    if(!f.get('organization_id')){notify('Pilih wilayah organisasi terlebih dahulu.','error');return;}
-    const button=e.currentTarget.querySelector('button[type=submit]');button.disabled=true;button.textContent='Mengirim...';
-    try {
-      const {data,error}=await state.sb.auth.signUp({
-        phone,
-        password:f.get('password'),
-        options:{data:{
-          full_name:String(f.get('full_name')).trim(),
-          requested_role:f.get('requested_role'),
-          organization_id:f.get('organization_id')
-        }}
-      });
-      if(error) throw error;
-      if(data.session) await state.sb.auth.signOut();
-      e.currentTarget.reset();updateOrgSelect();setTab('login');
-      notify('Pendaftaran berhasil dikirim dan menunggu persetujuan Super Admin PW. Setelah disetujui, Anda dapat masuk menggunakan nomor HP dan kata sandi.','success');
-    } catch(err) {
-      const message=err.message||'Pendaftaran gagal.';
-      notify(message.includes('phone_provider_disabled')?'Fitur Phone provider belum diaktifkan di Supabase Auth. Aktifkan Phone provider dan nonaktifkan Confirm phone.':message,'error');
-    } finally{button.disabled=false;button.textContent='Kirim pendaftaran';}
+    let phone,orgData;try{phone=normalizePhone(f.get('phone'));orgData=getRegistrationOrg(f);}catch(err){notify(err.message,'error');return;}
+    const b=e.currentTarget.querySelector('button[type=submit]');b.disabled=true;b.textContent='Mengirim...';
+    try{
+      const {data,error}=await state.sb.auth.signUp({phone,password:f.get('password'),options:{data:{full_name:String(f.get('full_name')).trim(),requested_role:f.get('requested_role'),...orgData}}});
+      if(error)throw error;if(data.session)await state.sb.auth.signOut();
+      e.currentTarget.reset();updateUnitCabang();updateOrgPreview();setTab('login');
+      notify('Pendaftaran berhasil dikirim. Nama dan nomor organisasi menunggu pemeriksaan serta persetujuan Super Admin PW VIII.','success');
+    }catch(err){notify(err.message||'Pendaftaran gagal.','error');}
+    finally{b.disabled=false;b.textContent='Kirim pendaftaran';}
   }
-  function subscribeAdminNotifications() {\n    if(state.realtime) state.sb.removeChannel(state.realtime);\n    state.realtime=state.sb.channel('pw-account-requests')\n      .on('postgres_changes',{event:'INSERT',schema:'public',table:'account_requests'},payload=>{\n        loadRequests();\n        const req=payload.new||{};\n        notify('Ada pendaftaran akun baru yang perlu diperiksa.','warn');\n      })\n      .subscribe();\n  }\n  async function loadRequests() {
+  function subscribeAdminNotifications(){
+    if(state.realtime)state.sb.removeChannel(state.realtime);
+    state.realtime=state.sb.channel('pw-account-requests')
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'account_requests'},()=>{loadRequests();notify('Ada pendaftaran akun baru yang perlu diperiksa.','warn');})
+      .subscribe();
+  }
+  async function loadRequests(){
     $('#requestsList').innerHTML='<p class="muted">Memuat permohonan...</p>';
-    const {data,error}=await state.sb.from('account_requests')
-      .select('id,full_name,phone,requested_role,organization_id,status,created_at,organizations(name,org_type)')
-      .eq('status','pending').order('created_at',{ascending:true});
+    const {data,error}=await state.sb.from('account_requests').select('id,full_name,phone,requested_role,organization_id,requested_org_name,requested_org_code,parent_org_id,status,created_at').eq('status','pending').order('created_at');
     if(error){$('#requestsList').innerHTML='<p class="error-text">'+esc(error.message)+'</p>';return;}
     if(!data?.length){$('#requestsList').innerHTML='<div class="empty">Tidak ada pendaftaran yang menunggu persetujuan.</div>';return;}
-    $('#requestsList').innerHTML=data.map(r=>'<article class="request-card" data-request="'+esc(r.id)+'">'+
-      '<div class="request-info"><b>'+esc(r.full_name)+'</b><span>'+esc(roleLabels[r.requested_role]||r.requested_role)+' · '+esc(r.organizations?.name||'Wilayah tidak ditemukan')+'</span><small>'+esc(r.phone)+' · '+new Date(r.created_at).toLocaleString('id-ID')+'</small></div>'+
-      '<div class="request-actions"><button class="approve" data-review="approve" type="button">Setujui</button><button class="reject" data-review="reject" type="button">Tolak</button></div></article>').join('');
+    $('#requestsList').innerHTML=data.map(r=>{
+      const parent=org(r.parent_org_id);
+      return '<article class="request-card" data-request="'+esc(r.id)+'"><div class="request-info"><b>'+esc(r.full_name)+'</b><span>'+esc(roleLabels[r.requested_role]||r.requested_role)+'</span><strong>'+esc(r.requested_org_name||'Nama organisasi belum diisi')+'</strong><small>Nomor: '+esc(r.requested_org_code||'-')+(parent?' · Induk: '+esc(parent.name):'')+'</small><small>'+esc(r.phone)+' · '+new Date(r.created_at).toLocaleString('id-ID')+'</small></div><div class="request-actions"><button class="approve" data-review="approve" type="button">Setujui</button><button class="reject" data-review="reject" type="button">Tolak</button></div></article>';
+    }).join('');
   }
-  async function reviewRequest(id, approve) {
+  async function reviewRequest(id,approve){
     const note=approve?null:(prompt('Alasan penolakan (opsional):')||'Pendaftaran belum dapat disetujui.');
-    const {error}=await state.sb.rpc('review_account_request',{p_request_id:id,p_approve:approve,p_note:note});
-    if(error) throw error;
-    notify(approve?'Akun berhasil disetujui.':'Pendaftaran ditolak.','success');
-    await loadRequests();
+    const {error}=await state.sb.rpc('review_account_request',{p_request_id:id,p_approve:approve,p_note:note});if(error)throw error;
+    notify(approve?'Akun dan nama organisasi berhasil disetujui.':'Pendaftaran ditolak.','success');await loadOrganizations();await loadRequests();
   }
-  async function addOrganization(e) {
-    e.preventDefault();
-    const f=new FormData(e.currentTarget);
-    const {error}=await state.sb.from('organizations').insert({
-      org_type:f.get('org_type'),parent_id:f.get('parent_id'),name:String(f.get('name')).trim()
-    });
-    if(error){notify(error.message,'error');return;}
-    e.currentTarget.reset();updateParentSelect();await loadOrganizations();
-    notify('Wilayah berhasil ditambahkan.','success');
+  function renderOrgList(){
+    const rows=state.organizations.filter(x=>x.org_type==='cabang'||x.org_type==='unit');
+    $('#orgList').innerHTML=rows.length?rows.map(x=>'<div class="org-row"><b>'+esc(x.name)+'</b><small>'+esc(orgLabels[x.org_type])+' · '+esc(org(x.parent_id)?.name||'Induk belum ada')+' · '+(x.is_active?'Aktif':'Menunggu persetujuan')+'</small></div>').join(''):'<p class="muted">Belum ada Cabang atau Unit yang didaftarkan.</p>';
   }
-  async function logout() {
+  async function addOrganization(e){
+    e.preventDefault();const f=new FormData(e.currentTarget);
+    const {error}=await state.sb.from('organizations').insert({org_type:f.get('org_type'),parent_id:f.get('parent_id'),name:String(f.get('name')).trim()});
+    if(error){notify(error.message,'error');return;}e.currentTarget.reset();await loadOrganizations();notify('Wilayah berhasil ditambahkan.','success');
+  }
+  async function logout(){
     const {error}=await state.sb.auth.signOut();if(error){notify(error.message,'error');return;}
+    if(state.realtime){await state.sb.removeChannel(state.realtime);state.realtime=null;}
     state.profile=null;showSignedOut();setTab('login');notify('Anda telah keluar.','success');
   }
-  function wire() {
-    $('#tabLogin').addEventListener('click',()=>setTab('login'));
-    $('#tabRegister').addEventListener('click',()=>setTab('register'));
-    $('#roleSelect').addEventListener('change',updateOrgSelect);
-    $('#orgType').addEventListener('change',updateParentSelect);
-    $('#loginForm').addEventListener('submit',login);
-    $('#registerForm').addEventListener('submit',register);
-    $('#refreshRequests').addEventListener('click',loadRequests);
-    $('#logoutBtn').addEventListener('click',logout);
-    $('#orgForm').addEventListener('submit',addOrganization);
-    $('#requestsList').addEventListener('click',async e=>{
-      const btn=e.target.closest('[data-review]');if(!btn)return;
-      const card=btn.closest('[data-request]');btn.disabled=true;
-      try{await reviewRequest(card.dataset.request,btn.dataset.review==='approve');}
-      catch(err){notify(err.message,'error');btn.disabled=false;}
-    });
+  function wire(){
+    $('#tabLogin').addEventListener('click',()=>setTab('login'));$('#tabRegister').addEventListener('click',()=>setTab('register'));
+    $('#roleSelect').addEventListener('change',updateOrgFields);
+    $('#unitPimda').addEventListener('change',()=>{updateUnitCabang();updateOrgPreview();});
+    ['pimdaSelect','unitParent','orgLocation'].forEach(id=>$('#'+id).addEventListener('change',updateOrgPreview));
+    $('#registerForm').addEventListener('input',e=>{if(e.target.id==='orgNumber'||e.target.id==='orgLocation')updateOrgPreview();});
+    $('#loginForm').addEventListener('submit',login);$('#registerForm').addEventListener('submit',register);
+    $('#refreshRequests').addEventListener('click',loadRequests);$('#logoutBtn').addEventListener('click',logout);$('#orgForm').addEventListener('submit',addOrganization);
+    $('#requestsList').addEventListener('click',async e=>{const b=e.target.closest('[data-review]');if(!b)return;const card=b.closest('[data-request]');b.disabled=true;try{await reviewRequest(card.dataset.request,b.dataset.review==='approve');}catch(err){notify(err.message,'error');b.disabled=false;}});
   }
-  async function boot() {
+  async function boot(){
     if(!cfg.SUPABASE_URL||!cfg.SUPABASE_PUBLISHABLE_KEY){notify('Konfigurasi Supabase belum lengkap.','error');return;}
-    state.sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_PUBLISHABLE_KEY);
-    wire();
-    try{await loadOrganizations();await refreshSession();}
-    catch(err){notify('Gagal terhubung ke database: '+(err.message||err),'error');}
+    state.sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_PUBLISHABLE_KEY);wire();updateOrgFields();
+    try{await loadOrganizations();await refreshSession();}catch(err){notify('Gagal terhubung ke database: '+(err.message||err),'error');}
   }
   boot();
 })();
