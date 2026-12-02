@@ -51,11 +51,31 @@
             <option value="unit_admin">Pengelola Unit</option>
           </select>
         </label>
-        <label>Pilih wilayah
-          <select name="organization_id" id="orgSelect" required>
-            <option value="">Memuat daftar wilayah...</option>
-          </select>
+        <div id="pimdaFields" class="org-fields">
+          <label>Pilih kabupaten/kota Pimda
+            <select id="pimdaSelect"><option value="">Memuat daftar Pimda...</option></select>
+          </label>
+        </div>
+        <div id="cabangFields" class="org-fields" hidden>
+          <label>Pimda induk Cabang
+            <select id="cabangParent"><option value="">Pilih Pimda...</option></select>
+          </label>
+        </div>
+        <div id="unitFields" class="org-fields" hidden>
+          <label>Pimda induk Unit
+            <select id="unitPimda"><option value="">Pilih Pimda...</option></select>
+          </label>
+          <label>Cabang induk Unit
+            <select id="unitParent"><option value="">Pilih Pimda terlebih dahulu...</option></select>
+          </label>
+        </div>
+        <label id="orgNumberLabel">Nomor Pimda
+          <input name="organization_code" id="orgNumber" type="text" maxlength="20" placeholder="Contoh: 309" required>
         </label>
+        <label id="orgLocationLabel">Kabupaten/Kota
+          <input id="orgLocation" type="text" maxlength="100" placeholder="Contoh: Medan" required>
+        </label>
+        <p id="orgNamePreview" class="org-preview">Nama resmi organisasi akan tampil di sini.</p>
         <label>Nama lengkap
           <input name="full_name" type="text" maxlength="120" placeholder="Nama pengelola" autocomplete="name" required>
         </label>
@@ -69,7 +89,7 @@
           <input name="password_confirm" type="password" minlength="8" autocomplete="new-password" placeholder="Ulangi kata sandi" required>
         </label>
         <button class="primary" type="submit">Kirim pendaftaran</button>
-        <p class="muted">Tidak menggunakan OTP. Pendaftaran akan menunggu persetujuan Super Admin PW VIII sebelum akun dapat digunakan.</p>
+        <p class="muted">Nomor dan nama organisasi diisi sendiri sesuai SK/ketetapan organisasi. Pendaftaran menunggu persetujuan Super Admin PW VIII.</p>
       </form>
     </section>
 
