@@ -19,7 +19,7 @@
     <section class="intro">
       <span class="eyebrow">SISTEM INFORMASI MANAJEMEN ORGANISASI</span>
       <h1>Portal Akses Organisasi</h1>
-      <p>Masuk atau daftarkan akun pengelola Pimda, Cabang, dan Unit. Akun baru aktif setelah disetujui Super Admin PW VIII.</p>
+      <p>Masuk atau daftarkan akun pengelola Pimda, Cabang, dan Unit menggunakan nomor HP dan kata sandi. Tidak menggunakan OTP; akun aktif setelah disetujui Super Admin PW VIII.</p>
     </section>
 
     <div id="notice" class="notice" role="status" hidden></div>
@@ -39,7 +39,7 @@
           <input name="password" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
         </label>
         <button class="primary" type="submit">Masuk</button>
-        <p class="muted">Gunakan nomor HP dan kata sandi yang didaftarkan. Login hanya tersedia untuk akun yang telah disetujui PW.</p>
+        <p class="muted">Gunakan nomor HP dan kata sandi saat mendaftar. Tidak ada SMS atau OTP. Login hanya tersedia untuk akun yang telah disetujui PW.</p>
       </form>
 
       <form id="registerForm" class="form" hidden>
@@ -79,7 +79,7 @@
         <label>Nama lengkap
           <input name="full_name" type="text" maxlength="120" placeholder="Nama pengelola" autocomplete="name" required>
         </label>
-        <label>Nomor HP aktif
+        <label>Nomor HP untuk login
           <input name="phone" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx" autocomplete="tel" required>
         </label>
         <label>Kata sandi
