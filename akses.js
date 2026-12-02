@@ -35,6 +35,7 @@
     $('#orgNumberLabel').innerHTML=(role==='pimda_admin'?'Nomor Pimda':role==='cabang_admin'?'Nomor Cabang':'Nomor Unit')+'<input name="organization_code" id="orgNumber" type="text" maxlength="20" placeholder="Masukkan nomor sesuai ketetapan" required>';
     if(role==='unit_admin')$('#orgLocationLabel').hidden=true;
     else $('#orgLocationLabel').hidden=false;
+    $('#orgLocation').required=role!=='unit_admin';
     updateOrgPreview();
   }
   function updateOrgPreview(){
