@@ -91,7 +91,7 @@
     e.preventDefault();clearNotice();const f=new FormData(e.currentTarget);let phone;
     try{phone=normalizePhone(f.get('phone'));}catch(err){notify(err.message,'error');return;}
     const b=e.currentTarget.querySelector('button[type=submit]');b.disabled=true;b.textContent='Memeriksa...';
-    try{const {error}=await state.sb.auth.signInWithPassword({phone,password:f.get('password')});if(error)throw error;await refreshSession();if(state.profile)notify('Berhasil masuk.','success');}
+    try{const {error}=await state.sb.auth.signInWithPassword({email:loginEmail(phone),password:f.get('password')});if(error)throw error;await refreshSession();if(state.profile)notify('Berhasil masuk.','success');}
     catch(err){notify(err.message||'Login gagal.','error');}finally{b.disabled=false;b.textContent='Masuk';}
   }
   async function register(e){
@@ -100,7 +100,7 @@
     let phone,orgData;try{phone=normalizePhone(f.get('phone'));orgData=getRegistrationOrg(f);}catch(err){notify(err.message,'error');return;}
     const b=e.currentTarget.querySelector('button[type=submit]');b.disabled=true;b.textContent='Mengirim...';
     try{
-      const {data,error}=await state.sb.auth.signUp({phone,password:f.get('password'),options:{data:{full_name:String(f.get('full_name')).trim(),requested_role:f.get('requested_role'),...orgData}}});
+      const {data,error}=await state.sb.auth.signUp({email:loginEmail(phone),password:f.get('password'),options:{data:{full_name:String(f.get('full_name')).trim(),phone,requested_role:f.get('requested_role'),...orgData}}});
       if(error)throw error;if(data.session)await state.sb.auth.signOut();
       e.currentTarget.reset();updateUnitCabang();updateOrgPreview();setTab('login');
       notify('Pendaftaran berhasil dikirim. Nama dan nomor organisasi menunggu pemeriksaan serta persetujuan Super Admin PW VIII.','success');
