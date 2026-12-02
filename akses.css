@@ -49,3 +49,5 @@ input:focus,select:focus{outline:3px solid #f7c60055;border-color:#c49b2e}
 .error-text{color:#a72e26;font-size:.85rem}
 footer{text-align:center;color:var(--muted);font-size:.75rem;padding:24px 0 0}
 @media(max-width:650px){.mast{padding:11px 14px}.brand img{width:44px;height:44px}.back{font-size:.76rem}.shell{padding:24px 12px 38px}.form{padding:20px 16px}.dashboard{padding:18px 14px}.request-card{align-items:flex-start;flex-direction:column}.request-actions{width:100%}.request-actions button{flex:1}.org-form{grid-template-columns:1fr 1fr}.org-form label:nth-child(3){grid-column:1/-1}.org-form .primary{grid-column:1/-1}}
+
+.org-fields{display:grid;gap:12px}.org-preview{margin:0;padding:12px 14px;border:1px dashed #d5b64b;border-radius:8px;background:#fffaf0;color:#7b171b;font-size:.85rem;font-weight:800;letter-spacing:.02em}.request-info strong{display:block;color:#8e1117;font-size:.88rem;margin-top:3px}
