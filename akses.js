@@ -41,11 +41,11 @@
   function updateOrgPreview(){
     const role=$('#roleSelect').value,num=($('#orgNumber')?.value||'').trim(),loc=($('#orgLocation')?.value||'').trim();
     let name='Lengkapi nomor dan wilayah untuk melihat nama resmi.';
-    if(role==='pimda_admin'&&num&&loc)name='PIMPINAN DAERAH '+num+' KABUPATEN/KOTA '+loc.toUpperCase();
+    if(role==='pimda_admin'&&num&&loc)name='PIMPINAN DAERAH '+num+' (NO PIMDA) KABUPATEN/KOTA '+loc.toUpperCase();
     if(role==='cabang_admin'&&num&&loc)name='PIMPINAN CABANG '+num+' KABUPATEN/KOTA '+loc.toUpperCase();
     if(role==='unit_admin'&&num){
       const c=org($('#unitParent').value),p=c?org(c.parent_id):null;
-      if(c&&p)name='UNIT LATIHAN '+num+' CABANG '+(c.code||c.name)+' PIMDA '+(p.code||p.name);
+      if(c&&p)name='UNIT LATIHAN '+num+' (NO UNIT) CABANG '+(c.code||c.name)+' PIMDA '+(p.code||p.name);
     }
     $('#orgNamePreview').textContent=name;
   }
@@ -57,17 +57,17 @@
       organization=$('#pimdaSelect').value;
       const loc=String($('#orgLocation').value||'').trim();
       if(!organization||!loc)throw new Error('Pilih Pimda dan isi kabupaten/kota.');
-      name='PIMPINAN DAERAH '+number+' '+loc.toUpperCase();
+      name='PIMPINAN DAERAH '+number+' (NO PIMDA) KABUPATEN/KOTA '+loc.toUpperCase();
     }else if(role==='cabang_admin'){
       parent=$('#cabangParent').value;
       const loc=String($('#orgLocation').value||'').trim();
       if(!parent||!loc)throw new Error('Pilih Pimda induk dan isi kabupaten/kota Cabang.');
-      name='PIMPINAN CABANG '+number+' '+loc.toUpperCase();
+      name='PIMPINAN CABANG '+number+' (NO CABANG) KABUPATEN/KOTA '+loc.toUpperCase();
     }else{
       parent=$('#unitParent').value;
       const cabang=org(parent),pimda=cabang?org(cabang.parent_id):null;
       if(!parent||!cabang||!pimda)throw new Error('Pilih Pimda dan Cabang induk Unit yang benar.');
-      name='UNIT LATIHAN '+number+' CABANG '+(cabang.code||cabang.name)+' PIMDA '+(pimda.code||pimda.name);
+      name='UNIT LATIHAN '+number+' (NO UNIT) CABANG '+(cabang.code||cabang.name)+' PIMDA '+(pimda.code||pimda.name);
     }
     return {organization_id:organization,parent_organization_id:parent,organization_code:number,organization_name:name};
   }
@@ -155,6 +155,8 @@
   async function boot(){
     if(!cfg.SUPABASE_URL||!cfg.SUPABASE_PUBLISHABLE_KEY){notify('Konfigurasi Supabase belum lengkap.','error');return;}
     state.sb=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_PUBLISHABLE_KEY);wire();updateOrgFields();
+    const requestedTab=new URLSearchParams(location.search).get('daftar');
+    if(requestedTab&&['pimda_admin','cabang_admin','unit_admin'].includes(requestedTab)){setTab('register');$('#roleSelect').value=requestedTab;updateOrgFields();}
     try{await loadOrganizations();await refreshSession();}catch(err){notify('Gagal terhubung ke database: '+(err.message||err),'error');}
   }
   boot();
