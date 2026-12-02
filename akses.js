@@ -9,7 +9,7 @@
   function notify(msg,type='info'){const n=$('#notice');n.textContent=msg;n.className='notice '+type;n.hidden=false;}
   function clearNotice(){const n=$('#notice');n.hidden=true;n.textContent='';}
   function normalizePhone(v){let p=String(v||'').replace(/[\s().-]/g,'');if(p.startsWith('08'))p='+62'+p.slice(1);else if(p.startsWith('8'))p='+62'+p;else if(p.startsWith('62'))p='+'+p;if(!/^\+[1-9]\d{7,14}$/.test(p))throw new Error('Nomor HP tidak valid. Gunakan nomor Indonesia, misalnya 08xxxxxxxxxx.');return p;}
-  function loginEmail(phone){return phone.replace(/\\D/g,'')+'@login.simts-pw8-sumut.id';}
+  function loginEmail(phone){return phone.replace('+','')+'@login.simts-pw8-sumut.id';}
   function setTab(tab){const login=tab==='login';$('#tabLogin').classList.toggle('active',login);$('#tabRegister').classList.toggle('active',!login);$('#loginForm').hidden=!login;$('#registerForm').hidden=login;clearNotice();}
   function org(id){return state.organizations.find(x=>x.id===id);}
   function fillSelect(el,rows,placeholder){el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+rows.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name+(x.code?' · No. '+x.code:''))+'</option>').join('');}
