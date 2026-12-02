@@ -3,24 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Database Pimwil VIII Tapak Suci Sumut</title>
+<meta name="theme-color" content="#142b4a">
+<meta name="description" content="Portal Database Organisasi Pimpinan Wilayah VIII Tapak Suci Putera Muhammadiyah Sumatera Utara.">
+<title>Portal Database | PW VIII Tapak Suci Sumatera Utara</title>
 <link rel="icon" href="logo.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="utility-bar">
+  <div class="utility-inner">
+    <span>PORTAL RESMI ORGANISASI</span>
+    <span>PIMPINAN WILAYAH VIII TAPAK SUCI · SUMATERA UTARA</span>
+  </div>
+</div>
+
 <header class="top">
   <div class="brand">
     <img class="logo" src="logo.png" alt="Logo Tapak Suci">
-    <div>
-      <h1>Pimpinan Wilayah VIII Tapak Suci</h1>
-      <p>Provinsi Sumatera Utara &middot; Database Organisasi</p>
+    <div class="brand-copy">
+      <span class="brand-kicker">PIMPINAN WILAYAH VIII</span>
+      <h1>Tapak Suci Putera Muhammadiyah</h1>
+      <p>Provinsi Sumatera Utara</p>
     </div>
   </div>
-  <nav id="nav">
+  <nav id="nav" aria-label="Navigasi utama">
     <a href="#beranda" data-v="beranda">Beranda</a>
     <a href="#pengurus" data-v="pengurus">Struktur Pengurus</a>
     <a href="#pimda" data-v="pimda">Pimpinan Daerah</a>
-    <a href="#anggota" data-v="anggota">Anggota</a>
+    <a href="#anggota" data-v="anggota">Data Anggota</a>
   </nav>
   <div class="top-actions">
     <button id="btnAuth" class="btn ghost">Masuk</button>
@@ -34,10 +44,20 @@
   <section id="v-anggota" class="view"></section>
 </main>
 
-<footer>Pimpinan Wilayah VIII Tapak Suci Putera Muhammadiyah Sumatera Utara</footer>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <strong>PIMPINAN WILAYAH VIII TAPAK SUCI</strong>
+      <p>Putera Muhammadiyah · Provinsi Sumatera Utara</p>
+    </div>
+    <span>Portal Database Organisasi</span>
+  </div>
+  <div class="footer-bottom">© <span id="yearNow"></span> PW VIII Tapak Suci Sumatera Utara. Seluruh hak cipta dilindungi.</div>
+</footer>
 
 <dialog id="dlg"></dialog>
 <div id="toast" class="toast hidden"></div>
+<script>document.getElementById('yearNow').textContent = new Date().getFullYear();</script>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="app.js"></script>
