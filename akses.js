@@ -20,9 +20,9 @@
     fillSelect($('#pimdaSelect'),pimdas,'Pilih Pimda/kabupaten/kota...');
     fillSelect($('#cabangParent'),pimdas,'Pilih Pimda induk...');
     fillSelect($('#unitPimda'),pimdas,'Pilih Pimda induk...');
-    updateUnitCabang();updateOrgPreview();renderOrgList();
+    updateUnitCabang();fillSelect($('#parentSelect'),pimdas,'Pilih Pimda induk...');updateParentOptions();updateOrgPreview();renderOrgList();
   }
-  function updateUnitCabang(){
+  function updateParentOptions(){const type=$('#orgType').value;const rows=state.organizations.filter(x=>x.org_type===(type==='unit'?'cabang':'pimda')&&x.is_active);fillSelect($('#parentSelect'),rows,type==='unit'?'Pilih Cabang induk...':'Pilih Pimda induk...');}\n  function updateUnitCabang(){
     const parent=$('#unitPimda').value;
     const rows=state.organizations.filter(x=>x.org_type==='cabang'&&x.is_active&&x.parent_id===parent);
     fillSelect($('#unitParent'),rows,parent?'Pilih Cabang induk...':'Pilih Pimda terlebih dahulu...');
@@ -207,7 +207,7 @@
   }
   function wire(){
     $('#tabLogin').addEventListener('click',()=>setTab('login'));$('#tabRegister').addEventListener('click',()=>setTab('register'));
-    $('#roleSelect').addEventListener('change',updateOrgFields);
+    $('#roleSelect').addEventListener('change',updateOrgFields);$('#orgType').addEventListener('change',updateParentOptions);
     $('#unitPimda').addEventListener('change',()=>{updateUnitCabang();updateOrgPreview();});
     ['pimdaSelect','unitParent','orgLocation'].forEach(id=>$('#'+id).addEventListener('change',updateOrgPreview));
     $('#registerForm').addEventListener('input',e=>{if(e.target.id==='orgNumber'||e.target.id==='orgLocation')updateOrgPreview();});
