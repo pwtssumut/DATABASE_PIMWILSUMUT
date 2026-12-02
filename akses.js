@@ -42,7 +42,7 @@
     const role=$('#roleSelect').value,num=($('#orgNumber')?.value||'').trim(),loc=($('#orgLocation')?.value||'').trim();
     let name='Lengkapi nomor dan wilayah untuk melihat nama resmi.';
     if(role==='pimda_admin'&&num&&loc)name='PIMPINAN DAERAH '+num+' (NO PIMDA) KABUPATEN/KOTA '+loc.toUpperCase();
-    if(role==='cabang_admin'&&num&&loc)name='PIMPINAN CABANG '+num+' KABUPATEN/KOTA '+loc.toUpperCase();
+    if(role==='cabang_admin'&&num&&loc)name='PIMPINAN CABANG '+num+' (NO CABANG) KABUPATEN/KOTA '+loc.toUpperCase();
     if(role==='unit_admin'&&num){
       const c=org($('#unitParent').value),p=c?org(c.parent_id):null;
       if(c&&p)name='UNIT LATIHAN '+num+' (NO UNIT) CABANG '+(c.code||c.name)+' PIMDA '+(p.code||p.name);
