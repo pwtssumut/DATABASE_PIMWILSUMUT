@@ -149,3 +149,92 @@ dialog{max-height:92vh;overflow:auto}
 .rw-row{display:grid;grid-template-columns:1.6fr 80px 1.2fr auto;gap:6px;margin-bottom:6px}
 .rw-row select,.rw-row input{padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.86rem;min-width:0}
 @media(max-width:640px){.rw-row{grid-template-columns:1fr 70px auto}.rw-row .rw-ct{grid-column:1/3}}
+
+
+/* =========================================================
+   PORTAL INSTITUSIONAL PW VIII TAPAK SUCI
+   Lapisan visual baru — tidak mengubah selector/fungsi aplikasi.
+========================================================= */
+:root{
+  --navy:#142b4a;
+  --navy2:#203e63;
+  --gold:#c9a34a;
+  --gold2:#e5cf91;
+  --bg:#f4f6f9;
+  --card:#ffffff;
+  --ink:#243247;
+  --mute:#6c7889;
+  --line:#e1e6ed;
+  --r:10px;
+}
+body{background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.utility-bar{background:#10233d;color:#e8edf5;font-size:.69rem;letter-spacing:.09em}
+.utility-inner{max-width:1200px;margin:auto;padding:8px 22px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top{background:#fff;color:var(--navy);padding:15px max(22px,calc((100% - 1200px)/2));gap:18px 28px;border-bottom:1px solid #dfe5ec;border-top:3px solid var(--gold);box-shadow:0 3px 14px rgba(20,43,74,.06)}
+.brand{gap:15px;min-width:270px}
+.logo{height:62px;filter:none}
+.brand-kicker{display:block;color:#a27d2f;font-size:.65rem;font-weight:800;letter-spacing:.16em;margin-bottom:3px}
+.brand h1{color:var(--navy);font-family:Georgia,'Times New Roman',serif;font-size:1.13rem;line-height:1.25;letter-spacing:.01em}
+.brand p{color:#65748a;font-size:.8rem;margin-top:3px;opacity:1}
+nav{justify-content:center;gap:3px}
+nav a{color:#43536a;padding:10px 12px;border-radius:5px;font-size:.86rem;font-weight:600}
+nav a:hover{background:#f0f3f7;color:var(--navy2)}
+nav a.active{background:var(--navy);color:#fff}
+.btn.ghost{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700;padding:9px 18px;border-radius:5px}
+.btn.ghost:hover{background:var(--navy2);border-color:var(--navy2)}
+main{max-width:1200px;padding:30px 22px 56px;min-height:65vh}
+h2{font-family:Georgia,'Times New Roman',serif;color:var(--navy);font-size:1.55rem}
+.sub{color:#748196}
+.hero{background:linear-gradient(115deg,#142b4a 0%,#203e63 72%,#7c2330 100%);border-radius:8px;padding:30px 32px;border-bottom:4px solid var(--gold);box-shadow:0 8px 24px rgba(20,43,74,.12)}
+.hero h2{font-family:Georgia,'Times New Roman',serif;font-size:1.75rem;letter-spacing:.01em}
+.hero p{max-width:720px;line-height:1.7}
+.stat,.card,.person,.tbl-wrap{border:1px solid var(--line);border-radius:8px;box-shadow:0 3px 12px rgba(27,48,75,.035)}
+.stat{border-left:4px solid var(--gold);padding:18px 20px}
+.stat b{color:var(--navy);font-family:Georgia,'Times New Roman',serif}
+.card h3{color:var(--navy)}
+.person .role{background:var(--navy);border-radius:4px}
+.person.core{border-top:3px solid var(--gold)}
+.pimda-card .no{color:#d8c18a}
+.btn{border-radius:5px}
+.btn.primary{background:var(--navy);border-color:var(--navy)}
+.btn.primary:hover{background:var(--navy2)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#172c47}
+.toolbar input,.toolbar select,.frm input,.frm select,.frm textarea{border-color:#d8e0e9;border-radius:5px}
+.toolbar input:focus,.toolbar select:focus,.frm input:focus,.frm select:focus,.frm textarea:focus{outline:2px solid rgba(201,163,74,.24);border-color:var(--gold)}
+th{background:#edf1f6;color:var(--navy)}
+tbody tr:hover{background:#f6f8fb}
+.tag{background:#f3ead5;color:#76591d}
+.bar{background:#e9edf2}
+.bar i{background:linear-gradient(90deg,var(--navy),#b18c43)}
+.searchbox input{border:1px solid #cbd5e1;border-left:4px solid var(--gold);border-radius:6px;box-shadow:0 3px 12px rgba(20,43,74,.06)}
+.searchbox input:focus{border-color:var(--gold);box-shadow:0 3px 14px rgba(20,43,74,.1)}
+.hres-list{border-radius:6px}
+.toast{background:var(--navy);border-radius:6px}
+.site-footer{background:#10233d;color:#e9edf5;margin-top:10px}
+.footer-inner{max-width:1200px;margin:auto;padding:28px 22px 20px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.footer-inner strong{font-family:Georgia,'Times New Roman',serif;font-size:.92rem;letter-spacing:.04em}
+.footer-inner p{color:#b9c5d5;margin:5px 0 0;font-size:.82rem}
+.footer-inner>span{color:#d6bd7d;font-size:.8rem}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.12);padding:12px 22px;text-align:center;color:#aebbd0;font-size:.72rem}
+footer.site-footer{text-align:left;padding:0;font-size:inherit;color:inherit}
+@media(max-width:900px){
+  .top{padding:13px 18px;align-items:flex-start}
+  nav{order:3;flex-basis:100%;justify-content:flex-start}
+  .top-actions{margin-left:auto}
+}
+@media(max-width:640px){
+  .utility-inner{padding:7px 14px;font-size:.6rem}
+  .top{padding:12px 14px;gap:12px}
+  .brand{min-width:0;gap:10px}
+  .logo{height:48px}
+  .brand h1{font-size:.94rem}
+  .brand-kicker{font-size:.58rem}
+  .brand p{font-size:.72rem}
+  nav{overflow-x:auto;flex-wrap:nowrap;gap:2px;padding-bottom:2px}
+  nav a{white-space:nowrap;padding:8px 10px;font-size:.78rem}
+  .top-actions .btn{padding:8px 12px;font-size:.82rem}
+  main{padding:20px 14px 40px}
+  .hero{padding:22px 18px}
+  .hero h2{font-size:1.35rem}
+  .footer-inner{padding:22px 16px 16px}
+}
