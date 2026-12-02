@@ -99,28 +99,80 @@
         <button id="logoutBtn" class="secondary" type="button">Keluar</button>
       </div>
       <div id="adminPanel" hidden>
-        <div class="panel-title"><div><h3>Pendaftaran menunggu persetujuan</h3><p class="muted">Periksa wilayah dan identitas sebelum mengaktifkan akun.</p></div><button id="refreshRequests" class="secondary" type="button">Muat ulang</button></div>
-        <div id="requestsList" class="request-list"><p class="muted">Memuat permohonan...</p></div>
-        <section class="org-tools">
-          <h3>Tambah struktur wilayah</h3>
-          <p class="muted">Tambahkan Cabang di bawah Pimda atau Unit di bawah Cabang agar pengelolanya dapat mendaftar.</p>
-          <form id="orgForm" class="org-form">
-            <label>Tingkat
-              <select name="org_type" id="orgType">
-                <option value="cabang">Cabang</option>
-                <option value="unit">Unit</option>
-              </select>
-            </label>
-            <label>Wilayah induk
-              <select name="parent_id" id="parentSelect" required></select>
-            </label>
-            <label>Nama
-              <input name="name" maxlength="120" required placeholder="Nama Cabang atau Unit">
-            </label>
-            <button class="primary" type="submit">Tambah wilayah</button>
-          </form>
-          <div id="orgList" class="org-list"></div>
-        </section>
+        <div class="admin-layout">
+          <aside class="admin-menu" aria-label="Menu Super Admin">
+            <button class="admin-nav active" data-section="overview">Ringkasan</button>
+            <button class="admin-nav" data-section="requests">Persetujuan Akun</button>
+            <button class="admin-nav" data-section="organizations">Data Organisasi</button>
+            <button class="admin-nav" data-section="members">Data Anggota</button>
+            <button class="admin-nav" data-section="services">Layanan & Rekomendasi</button>
+            <button class="admin-nav" data-section="activities">Kegiatan</button>
+            <button class="admin-nav" data-section="announcements">Berita & Pengumuman</button>
+            <button class="admin-nav" data-section="contacts">Kontak Organisasi</button>
+          </aside>
+          <div class="admin-content">
+            <section class="admin-section active" data-panel="overview">
+              <div class="panel-title"><div><h3>Ringkasan PW VIII</h3><p class="muted">Data terkini dari database SIMTS.</p></div><button id="refreshOverview" class="secondary" type="button">Muat ulang</button></div>
+              <div id="statsGrid" class="stats-grid"><div class="stat-card"><small>Memuat data</small><b>...</b></div></div>
+              <div class="quick-note"><b>Pusat kendali administrasi wilayah</b><p>Gunakan menu di samping untuk memeriksa pendaftaran, organisasi, anggota, layanan rekomendasi, kegiatan, dan berita.</p></div>
+            </section>
+            <section class="admin-section" data-panel="requests">
+              <div class="panel-title"><div><h3>Pendaftaran menunggu persetujuan</h3><p class="muted">Periksa wilayah dan identitas sebelum mengaktifkan akun.</p></div><button id="refreshRequests" class="secondary" type="button">Muat ulang</button></div>
+              <div id="requestsList" class="request-list"><p class="muted">Memuat permohonan...</p></div>
+            </section>
+            <section class="admin-section" data-panel="organizations">
+              <div class="panel-title"><div><h3>Data Organisasi</h3><p class="muted">Struktur Pimda, Cabang, dan Unit yang terdaftar.</p></div></div>
+              <div class="org-tools">
+                <h3>Tambah struktur wilayah</h3>
+                <p class="muted">Tambahkan Cabang di bawah Pimda atau Unit di bawah Cabang.</p>
+                <form id="orgForm" class="org-form">
+                  <label>Tingkat<select name="org_type" id="orgType"><option value="cabang">Cabang</option><option value="unit">Unit</option></select></label>
+                  <label>Wilayah induk<select name="parent_id" id="parentSelect" required></select></label>
+                  <label>Nama<input name="name" maxlength="160" required placeholder="Nama resmi Cabang atau Unit"></label>
+                  <label>Nomor<input name="code" maxlength="30" placeholder="Nomor organisasi"></label>
+                  <button class="primary" type="submit">Tambah wilayah</button>
+                </form>
+                <div id="orgList" class="org-list"></div>
+              </div>
+            </section>
+            <section class="admin-section" data-panel="members">
+              <div class="panel-title"><div><h3>Data Anggota</h3><p class="muted">Daftar anggota Siswa, Kader, dan Pendekar.</p></div><button class="secondary" data-refresh="members" type="button">Muat ulang</button></div>
+              <div class="table-wrap"><table class="admin-table"><thead><tr><th>Nama</th><th>Kategori</th><th>Tingkatan</th><th>NBTS</th><th>Organisasi</th></tr></thead><tbody id="membersList"><tr><td colspan="5">Memuat data...</td></tr></tbody></table></div>
+            </section>
+            <section class="admin-section" data-panel="services">
+              <div class="panel-title"><div><h3>Layanan & Permohonan Rekomendasi</h3><p class="muted">Permohonan rekomendasi dari pengelola wilayah.</p></div><button class="secondary" data-refresh="services" type="button">Muat ulang</button></div>
+              <div id="servicesList" class="record-list">Memuat permohonan...</div>
+            </section>
+            <section class="admin-section" data-panel="activities">
+              <div class="panel-title"><div><h3>Informasi Kegiatan</h3><p class="muted">Kegiatan yang tampil di halaman publik.</p></div><button class="secondary" data-refresh="activities" type="button">Muat ulang</button></div>
+              <form id="activityForm" class="content-form">
+                <label>Nama kegiatan<input name="title" required maxlength="180"></label>
+                <label>Lokasi<input name="location" maxlength="180"></label>
+                <label>Waktu<input name="starts_at" type="datetime-local"></label>
+                <label>Deskripsi<textarea name="description" rows="3"></textarea></label>
+                <label class="check-label"><input name="published" type="checkbox"> Publikasikan sekarang</label>
+                <button class="primary" type="submit">Simpan kegiatan</button>
+              </form>
+              <div id="activitiesAdminList" class="record-list"></div>
+            </section>
+            <section class="admin-section" data-panel="announcements">
+              <div class="panel-title"><div><h3>Berita & Pengumuman</h3><p class="muted">Publikasi informasi resmi PW VIII.</p></div><button class="secondary" data-refresh="announcements" type="button">Muat ulang</button></div>
+              <form id="announcementForm" class="content-form">
+                <label>Judul<input name="title" required maxlength="180"></label>
+                <label>Ringkasan<input name="summary" maxlength="300"></label>
+                <label>Isi berita<textarea name="body" rows="4"></textarea></label>
+                <label class="check-label"><input name="published" type="checkbox"> Publikasikan sekarang</label>
+                <button class="primary" type="submit">Simpan berita</button>
+              </form>
+              <div id="announcementsAdminList" class="record-list"></div>
+            </section>
+            <section class="admin-section" data-panel="contacts">
+              <div class="panel-title"><div><h3>Kontak Organisasi</h3><p class="muted">Nomor kontak resmi dapat dikelola di sini pada tahap berikutnya.</p></div></div>
+              <div id="contactsList" class="record-list">Memuat kontak...</div>
+              <p class="muted">Kontak Super Admin yang saat ini tercatat: 085223070463.</p>
+            </section>
+          </div>
+        </div>
       </div>
       <div id="operatorPanel" class="operator-panel" hidden>
         <h3>Status akun</h3>
