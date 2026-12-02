@@ -1,65 +1,55 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#85151b">
-  <meta name="description" content="Sistem Informasi Manajemen Tapak Suci Pimpinan Wilayah VIII Sumatera Utara">
-  <title>SIMTS PW VIII Sumatera Utara</title>
-  <link rel="icon" href="logo.png">
-  <link rel="stylesheet" href="portal-home.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database Pimwil VIII Tapak Suci Sumut</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="topline">PIMPINAN WILAYAH VIII · TAPAK SUCI PUTERA MUHAMMADIYAH · SUMATERA UTARA</div>
-  <header class="site-header">
-    <a class="identity" href="index.html">
-      <img src="logo.png" alt="Logo Tapak Suci">
-      <span><b>SIMTS PW VIII SUMATERA UTARA</b><small>Sistem Informasi Manajemen Tapak Suci</small></span>
-    </a>
-    <nav>
-      <a href="#beranda">Beranda</a><a href="#akses">Portal Wilayah</a><a href="#kegiatan">Kegiatan</a><a href="#berita">Berita</a>
-    </nav>
-    <a class="nav-login" href="akses.html">Masuk</a>
-  </header>
-  <main>
-    <section class="hero" id="beranda">
-      <div class="hero-copy">
-        <span class="kicker">PORTAL RESMI ORGANISASI</span>
-        <h1>Sistem Informasi Manajemen<br><em>Tapak Suci Sumatera Utara</em></h1>
-        <p>Portal administrasi dan informasi Pimpinan Wilayah VIII Tapak Suci Putera Muhammadiyah Sumatera Utara.</p>
-        <a class="cta" href="akses.html">Masuk / Daftar Pengelola <span>→</span></a>
-      </div>
-      <div class="hero-seal"><img src="logo.png" alt=""></div>
-    </section>
+<div class="utility-bar">
+  <div class="utility-inner">
+    <span>ORGANISASI OTONOM MUHAMMADIYAH</span>
+    <span>PIMPINAN WILAYAH VIII · SUMATERA UTARA</span>
+  </div>
+</div>
+<header class="top">
+  <div class="brand">
+    <img class="logo" src="logo.png" alt="Logo Tapak Suci">
+    <div>
+      <h1>Pimpinan Wilayah VIII Tapak Suci</h1>
+      <p>Tapak Suci Putera Muhammadiyah · Sistem Informasi Organisasi</p>
+    </div>
+  </div>
+  <nav id="nav">
+    <a href="#beranda" data-v="beranda">Beranda</a>
+    <a href="#pengurus" data-v="pengurus">Struktur Pengurus</a>
+    <a href="#pimda" data-v="pimda">Pimpinan Daerah</a>
+    <a href="#anggota" data-v="anggota">Anggota</a>
+  </nav>
+  <div class="top-actions">
+    <button id="btnAuth" class="btn ghost">Masuk</button>
+  </div>
+</header>
 
-    <section class="section" id="akses">
-      <div class="section-heading"><span class="kicker">AKSES ORGANISASI</span><h2>Pilih portal sesuai tingkat kepengurusan</h2><p>Setiap akun wilayah harus melalui persetujuan Super Admin PW VIII.</p></div>
-      <div class="access-grid">
-        <a class="access-card admin" href="akses.html"><span class="card-icon">✦</span><b>Super Admin PW</b><small>Pengelolaan dan pengawasan seluruh wilayah</small><strong>Masuk <span>→</span></strong></a>
-        <a class="access-card" href="akses.html?daftar=pimda_admin"><span class="card-icon">01</span><b>Login / Daftar Pimda</b><small>Pengelola Pimpinan Daerah</small><strong>Masuk / Daftar <span>→</span></strong></a>
-        <a class="access-card" href="akses.html?daftar=cabang_admin"><span class="card-icon">02</span><b>Login / Daftar Cabang</b><small>Pengelola Pimpinan Cabang</small><strong>Masuk / Daftar <span>→</span></strong></a>
-        <a class="access-card" href="akses.html?daftar=unit_admin"><span class="card-icon">03</span><b>Login / Daftar Unit</b><small>Pengelola Unit Latihan</small><strong>Masuk / Daftar <span>→</span></strong></a>
-      </div>
-      <div class="public-links">
-        <a href="#pencarian"><span>⌕</span><div><b>Pencarian Anggota</b><small>Penelusuran data anggota Tapak Suci</small></div></a>
-        <a href="#kegiatan"><span>▦</span><div><b>Informasi Kegiatan</b><small>Agenda dan kegiatan organisasi</small></div></a>
-        <a href="#berita"><span>▤</span><div><b>Berita Organisasi</b><small>Pengumuman dan berita PW VIII</small></div></a>
-      </div>
-    </section>
+<main>
+  <section id="v-beranda" class="view"></section>
+  <section id="v-pengurus" class="view"></section>
+  <section id="v-pimda" class="view"></section>
+  <section id="v-anggota" class="view"></section>
+</main>
 
-    <section class="section search-section" id="pencarian">
-      <div class="section-heading"><span class="kicker">DIREKTORI</span><h2>Pencarian Anggota</h2><p>Direktori publik akan menampilkan informasi anggota yang telah ditetapkan boleh dipublikasikan oleh PW.</p></div>
-      <div class="coming">Fitur pencarian anggota sedang disiapkan. Data pribadi seperti nomor HP, alamat, dan tanggal lahir tidak ditampilkan kepada publik.</div>
-    </section>
+<footer>
+  <strong>PIMPINAN WILAYAH VIII TAPAK SUCI</strong>
+  <span>Putera Muhammadiyah · Provinsi Sumatera Utara</span>
+  <small>Jl. Setia Kawan No. 12, Kel. Denai, Kec. Medan Denai, Kota Medan</small>
+</footer>
 
-    <section class="section news-grid">
-      <div id="kegiatan" class="news-panel"><div class="section-heading"><span class="kicker">AGENDA</span><h2>Informasi Kegiatan</h2></div><div id="activitiesList" class="feed"><p class="empty">Memuat informasi kegiatan…</p></div></div>
-      <div id="berita" class="news-panel"><div class="section-heading"><span class="kicker">PUBLIKASI</span><h2>Berita & Pengumuman</h2></div><div id="announcementsList" class="feed"><p class="empty">Memuat berita…</p></div></div>
-    </section>
-  </main>
-  <footer><b>PIMPINAN WILAYAH VIII TAPAK SUCI</b><span>Provinsi Sumatera Utara</span><small>SIMTS · Sistem Informasi Manajemen Tapak Suci</small></footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="simts-config.js"></script>
-  <script src="portal-home.js"></script>
+<dialog id="dlg"></dialog>
+<div id="toast" class="toast hidden"></div>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="app.js"></script>
 </body>
 </html>

@@ -149,3 +149,236 @@ dialog{max-height:92vh;overflow:auto}
 .rw-row{display:grid;grid-template-columns:1.6fr 80px 1.2fr auto;gap:6px;margin-bottom:6px}
 .rw-row select,.rw-row input{padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:.86rem;min-width:0}
 @media(max-width:640px){.rw-row{grid-template-columns:1fr 70px auto}.rw-row .rw-ct{grid-column:1/3}}
+
+
+/* ==========================================================
+   SIMTS / PORTAL INSTITUSI — REDESAIN TAMPILAN
+   Lapisan visual saja. ID, fungsi JS, dan koneksi Supabase
+   dari versi sebelumnya tetap dipertahankan.
+========================================================== */
+:root{
+  --navy:#7d1118;
+  --navy2:#991b23;
+  --gold:#c8a34a;
+  --gold2:#e6cf91;
+  --bg:#f3f5f8;
+  --card:#ffffff;
+  --ink:#202b3c;
+  --mute:#687589;
+  --line:#e1e6ed;
+  --r:10px;
+}
+html{scroll-behavior:smooth}
+body{
+  background:#f3f5f8;
+  color:#202b3c;
+  font-family:Arial, "Segoe UI", sans-serif;
+  line-height:1.6;
+}
+.utility-bar{
+  background:#202a3a;
+  color:#e8edf4;
+  font-size:.72rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+}
+.utility-inner{
+  max-width:1240px;
+  margin:auto;
+  padding:7px 22px;
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+}
+.top{
+  position:relative;
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:16px 28px;
+  padding:17px max(22px,calc((100% - 1240px)/2));
+  background:#fff;
+  color:#202b3c;
+  border-bottom:4px solid #c8a34a;
+  box-shadow:0 3px 12px rgba(26,39,58,.08);
+}
+.brand{gap:15px;min-width:270px}
+.logo{
+  height:68px;
+  width:68px;
+  object-fit:contain;
+  filter:none;
+  padding:4px;
+  background:#fff;
+  border:1px solid #e7eaf0;
+  border-radius:50%;
+}
+.brand h1{
+  color:#78131a;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:1.18rem;
+  line-height:1.25;
+  letter-spacing:.015em;
+}
+.brand p{color:#687589;font-size:.78rem;margin-top:4px;opacity:1}
+.top nav{
+  order:3;
+  flex-basis:100%;
+  border-top:1px solid #e8ebf0;
+  padding-top:9px;
+  gap:5px;
+}
+nav a{
+  color:#344156;
+  border-radius:5px;
+  padding:8px 15px;
+  font-size:.88rem;
+  font-weight:600;
+}
+nav a:hover{background:#f5f0e8;color:#78131a}
+nav a.active{
+  background:#7d1118;
+  color:#fff;
+}
+.top-actions{margin-left:auto}
+.btn{
+  border-radius:5px;
+  border-color:#d8dee7;
+  padding:9px 16px;
+  font-weight:600;
+}
+.btn.primary{background:#7d1118;border-color:#7d1118}
+.btn.primary:hover{background:#991b23}
+.btn.gold{background:#c8a34a;border-color:#c8a34a;color:#202b3c}
+.btn.ghost{
+  background:#7d1118;
+  color:#fff;
+  border-color:#7d1118;
+}
+main{
+  max-width:1240px;
+  min-height:65vh;
+  padding:28px 22px 56px;
+}
+.hero{
+  position:relative;
+  overflow:hidden;
+  align-items:center;
+  min-height:205px;
+  padding:32px 38px;
+  margin-bottom:24px;
+  border:0;
+  border-left:6px solid #c8a34a;
+  border-radius:4px;
+  background:
+    linear-gradient(90deg,rgba(44,18,23,.94),rgba(91,20,28,.86)),
+    #70121a;
+  box-shadow:0 8px 22px rgba(38,30,36,.12);
+}
+.hero:after{
+  content:"";
+  position:absolute;
+  right:-45px;
+  top:-95px;
+  width:330px;
+  height:330px;
+  border:1px solid rgba(230,207,145,.22);
+  border-radius:50%;
+  box-shadow:0 0 0 28px rgba(230,207,145,.04),0 0 0 58px rgba(230,207,145,.035);
+  pointer-events:none;
+}
+.hero img{
+  position:relative;
+  z-index:1;
+  height:100px;
+  width:100px;
+  object-fit:contain;
+  padding:7px;
+  background:#fff;
+  border-radius:50%;
+  filter:none;
+}
+.hero h2{
+  position:relative;
+  z-index:1;
+  color:#fff;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(1.35rem,3vw,2rem);
+  letter-spacing:.01em;
+}
+.hero p{position:relative;z-index:1;color:#f1e8e5;font-size:.96rem}
+h2{font-family:Georgia,"Times New Roman",serif;color:#7d1118}
+.sub{color:#687589}
+.head-row{border-bottom:1px solid #e0e5ec;padding-bottom:13px}
+.stat{
+  border:1px solid #e0e5ec;
+  border-top:3px solid #c8a34a;
+  border-left:1px solid #e0e5ec;
+  border-radius:5px;
+  padding:19px 20px;
+  box-shadow:0 3px 12px rgba(27,40,60,.035);
+}
+.stat b{color:#7d1118;font-size:2.1rem}
+.stat span{color:#687589}
+.card,.person{
+  border:1px solid #e0e5ec;
+  border-radius:5px;
+  box-shadow:0 3px 12px rgba(27,40,60,.035);
+}
+.card{padding:20px}
+.card h3{color:#7d1118;font-family:Georgia,"Times New Roman",serif;font-size:1.05rem}
+.person{border-top:3px solid #c8a34a}
+.person.core{border-top:3px solid #7d1118}
+.person .role{background:#7d1118;border-radius:3px}
+.pimda-card .no{color:#c8a34a}
+.toolbar input,.toolbar select,.searchbox input{
+  border-radius:4px;
+  border-color:#d7dee8;
+}
+.searchbox input{
+  border:1px solid #d7dee8;
+  border-left:4px solid #c8a34a;
+  box-shadow:0 3px 12px rgba(27,40,60,.05);
+}
+.tbl-wrap{border-radius:5px;border-color:#e0e5ec}
+table{font-size:.88rem}
+th{
+  background:#f0f2f6;
+  color:#37445a;
+  font-weight:700;
+}
+tbody tr:hover{background:#f8f6f1}
+.tag{background:#f3ead7;color:#765512;border-radius:3px}
+footer{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  background:#202a3a;
+  color:#d8e0ea;
+  padding:25px 18px;
+  letter-spacing:.015em;
+}
+footer strong{color:#fff;font-size:.85rem;letter-spacing:.06em}
+footer span{font-size:.8rem}
+footer small{color:#aeb9c8;font-size:.75rem}
+dialog{border-radius:7px}
+.dlg h3{color:#7d1118;font-family:Georgia,"Times New Roman",serif}
+.frm input,.frm select,.frm textarea{border-radius:4px}
+.toast{border-radius:4px;background:#202a3a}
+@media(max-width:760px){
+  .utility-inner{padding:7px 13px;flex-direction:column;gap:0;font-size:.64rem}
+  .top{padding:13px;gap:12px}
+  .brand{min-width:0}
+  .logo{height:56px;width:56px}
+  .brand h1{font-size:1rem}
+  .top-actions{margin-left:auto}
+  .top nav{overflow-x:auto;flex-wrap:nowrap;padding-bottom:3px}
+  nav a{white-space:nowrap;padding:8px 11px;font-size:.82rem}
+  main{padding:18px 13px 40px}
+  .hero{padding:23px 20px;min-height:0;gap:14px}
+  .hero img{height:74px;width:74px}
+  .hero:after{right:-180px}
+}
+@media print{
+  .utility-bar{display:none!important}
+}
