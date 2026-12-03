@@ -570,3 +570,14 @@ dialog{border-radius:7px}
  .referee-card{gap:11px;padding:13px}
  .referee-card>img,.referee-avatar{width:72px;height:92px;flex-basis:72px}
 }
+
+/* KARTU DIREKTORI PUBLIK - data minimum */
+.member-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.member-public-card{display:flex;align-items:center;gap:14px;min-width:0;padding:14px;background:#fff;border:1px solid #eadfc4;border-left:4px solid #d4a72c;border-radius:10px;box-shadow:0 4px 14px rgba(65,30,25,.05)}
+.member-public-card>img,.member-public-avatar{width:76px;height:92px;flex:0 0 76px;object-fit:cover;border-radius:8px;background:linear-gradient(145deg,#850f1b,#b31b27 60%,#e0b32d);display:grid;place-items:center;color:#ffe28a;font:800 1.3rem Georgia,serif}
+.member-public-info{min-width:0;flex:1}
+.member-public-info h3{font:700 1.05rem Georgia,serif;color:#81111a;margin:0 0 7px;overflow-wrap:anywhere}
+.member-public-info p{font-size:.82rem;color:#6b6d73;margin:7px 0 0}
+.member-belt{display:inline-block;padding:4px 9px;border-radius:20px;background:#fff1c2;color:#70500b;border:1px solid #e5c96e;font-size:.72rem;font-weight:800}
+.member-public-actions{display:flex;flex-direction:column;gap:5px}
+@media(max-width:700px){.member-directory{grid-template-columns:1fr}.member-public-card{padding:11px;gap:11px}.member-public-card>img,.member-public-avatar{width:64px;height:80px;flex-basis:64px}}
