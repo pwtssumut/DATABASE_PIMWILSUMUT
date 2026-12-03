@@ -515,3 +515,58 @@ dialog{border-radius:7px}
   .top .menu-toggle{width:33px!important;height:34px!important;flex-basis:33px!important}
   .top .top-actions .btn{max-width:98px;padding:6px 7px!important;font-size:.62rem!important}
 }
+
+
+/* IDENTITAS VISUAL MERAH • KUNING • EMAS */
+:root{
+  --navy:#780d18;
+  --navy2:#a31320;
+  --gold:#d6a928;
+  --gold2:#f2d46e;
+  --ts-red:#8f101b;
+  --ts-yellow:#f3ca45;
+  --ts-gold:#c99a22;
+}
+.utility-bar{background:linear-gradient(90deg,#710b16,#941522 58%,#6f0b15);border-bottom:2px solid #d6a928}
+.top{border-bottom:4px solid #d6a928}
+.btn.primary,.btn.ghost{background:linear-gradient(135deg,#8e101b,#b01a25);border-color:#8e101b;color:#fff}
+.btn.gold{background:linear-gradient(135deg,#f5d45e,#d6a928);border-color:#c99a22;color:#5b1518;font-weight:800}
+.hero-home{background:linear-gradient(110deg,rgba(78,8,17,.97),rgba(145,15,29,.91)),url('logo.png') center/cover}
+.hero-home .eyebrow{color:#f8d96e}
+.hero{border-left-color:#e0b632}
+.stat{border-top-color:#e0b632}
+.person,.referee-card{border-top-color:#d6a928}
+.tag{background:#fff2c5;color:#704d08}
+
+/* DIREKTORI LEMBAGA WASIT & JURI */
+.wasit-intro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 22px}
+.wasit-intro>div{padding:17px;border:1px solid #ead9a4;border-top:4px solid #d2a52b;border-radius:9px;background:linear-gradient(145deg,#fffdf5,#fff7df);display:flex;flex-direction:column;gap:5px}
+.wasit-intro b{font:800 .9rem Georgia,serif;letter-spacing:.12em;color:#8a111b}
+.wasit-intro span{font-size:.8rem;color:#6d6870}
+.wasit-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:18px 0}
+.wasit-toolbar input{width:min(100%,440px);min-height:42px;padding:10px 13px;border:1px solid #e1d6bb;border-left:4px solid #d3a528;border-radius:7px;background:#fff}
+.referee-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.referee-card{display:flex;gap:15px;align-items:flex-start;padding:17px;background:#fff;border:1px solid #e8e4da;border-top:4px solid #d5a72c;border-radius:10px;box-shadow:0 5px 18px rgba(67,37,22,.06);min-width:0}
+.referee-card>img,.referee-avatar{width:88px;height:108px;flex:0 0 88px;object-fit:cover;border-radius:8px;background:linear-gradient(145deg,#8c101c,#c51e2b 55%,#e4b936);color:#ffe58b;display:grid;place-items:center;font:800 1.3rem Georgia,serif}
+.referee-info{min-width:0;flex:1}
+.referee-info h3{font:700 1.12rem Georgia,serif;color:#81111a;margin:8px 0 3px}
+.referee-info p{font-size:.84rem;color:#5e6672;margin:3px 0 8px}
+.referee-info small{font-size:.75rem;color:#8b7441}
+.referee-bio{line-height:1.6}
+.referee-level{display:inline-block;padding:4px 8px;border-radius:4px;font-size:.62rem;font-weight:900;letter-spacing:.12em}
+.level-nasional{background:#8d101b;color:#ffe58b}
+.level-wilayah{background:#f7e5a4;color:#6c4800}
+.level-cabang{background:#fff3ce;color:#865c0a;border:1px solid #e6ca78}
+.referee-manage{display:flex;gap:7px;margin-top:12px}
+.referee-manage .danger{color:#a01822}
+.checkline{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}
+.checkline input{width:auto!important}
+@media(max-width:760px){
+ .wasit-intro{grid-template-columns:1fr;gap:8px}
+ .wasit-intro>div{padding:12px 14px}
+ .wasit-toolbar{align-items:stretch;flex-direction:column}
+ .wasit-toolbar input{width:100%}
+ .referee-grid{grid-template-columns:1fr}
+ .referee-card{gap:11px;padding:13px}
+ .referee-card>img,.referee-avatar{width:72px;height:92px;flex-basis:72px}
+}
