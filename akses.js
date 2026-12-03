@@ -22,7 +22,8 @@
     fillSelect($('#unitPimda'),pimdas,'Pilih Pimda induk...');
     updateUnitCabang();fillSelect($('#parentSelect'),pimdas,'Pilih Pimda induk...');updateParentOptions();updateOrgPreview();renderOrgList();
   }
-  function updateParentOptions(){const type=$('#orgType').value;const rows=state.organizations.filter(x=>x.org_type===(type==='unit'?'cabang':'pimda')&&x.is_active);fillSelect($('#parentSelect'),rows,type==='unit'?'Pilih Cabang induk...':'Pilih Pimda induk...');}\n  function updateUnitCabang(){
+  function updateParentOptions(){const type=$('#orgType').value;const rows=state.organizations.filter(x=>x.org_type===(type==='unit'?'cabang':'pimda')&&x.is_active);fillSelect($('#parentSelect'),rows,type==='unit'?'Pilih Cabang induk...':'Pilih Pimda induk...');}
+  function updateUnitCabang(){
     const parent=$('#unitPimda').value;
     const rows=state.organizations.filter(x=>x.org_type==='cabang'&&x.is_active&&x.parent_id===parent);
     fillSelect($('#unitParent'),rows,parent?'Pilih Cabang induk...':'Pilih Pimda terlebih dahulu...');
@@ -213,7 +214,11 @@
     $('#registerForm').addEventListener('input',e=>{if(e.target.id==='orgNumber'||e.target.id==='orgLocation')updateOrgPreview();});
     $('#loginForm').addEventListener('submit',login);$('#registerForm').addEventListener('submit',register);
     document.querySelectorAll('.admin-nav').forEach(b=>b.addEventListener('click',()=>switchAdminSection(b.dataset.section)));
-    $('#refreshOverview').addEventListener('click',loadOverview);\n    document.querySelectorAll('[data-refresh]').forEach(b=>b.addEventListener('click',()=>switchAdminSection(b.dataset.refresh)));\n    $('#activityForm').addEventListener('submit',saveActivity);$('#announcementForm').addEventListener('submit',saveAnnouncement);\n    $('#servicesList').addEventListener('click',async e=>{const b=e.target.closest('[data-service-status]');if(!b)return;b.disabled=true;try{await updateServiceStatus(b.dataset.id,b.dataset.serviceStatus);}catch(err){notify(err.message,'error');b.disabled=false;}});\n    $('#refreshRequests').addEventListener('click',loadRequests);$('#logoutBtn').addEventListener('click',logout);$('#orgForm').addEventListener('submit',addOrganization);
+    $('#refreshOverview').addEventListener('click',loadOverview);
+    document.querySelectorAll('[data-refresh]').forEach(b=>b.addEventListener('click',()=>switchAdminSection(b.dataset.refresh)));
+    $('#activityForm').addEventListener('submit',saveActivity);$('#announcementForm').addEventListener('submit',saveAnnouncement);
+    $('#servicesList').addEventListener('click',async e=>{const b=e.target.closest('[data-service-status]');if(!b)return;b.disabled=true;try{await updateServiceStatus(b.dataset.id,b.dataset.serviceStatus);}catch(err){notify(err.message,'error');b.disabled=false;}});
+    $('#refreshRequests').addEventListener('click',loadRequests);$('#logoutBtn').addEventListener('click',logout);$('#orgForm').addEventListener('submit',addOrganization);
     $('#requestsList').addEventListener('click',async e=>{const b=e.target.closest('[data-review]');if(!b)return;const card=b.closest('[data-request]');b.disabled=true;try{await reviewRequest(card.dataset.request,b.dataset.review==='approve');}catch(err){notify(err.message,'error');b.disabled=false;}});
   }
   async function boot(){
