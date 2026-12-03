@@ -639,3 +639,5 @@ dialog{border-radius:7px}
  .hero-home::before{background-position:center;background-size:75% auto;opacity:.10}
  .hero-home img{width:78px;height:auto;max-height:90px;margin:0 0 0 8px}
 }
+
+.admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.admin-stat,.admin-row{background:#fff;border:1px solid #e7e1d5;border-radius:12px;padding:15px;box-shadow:0 4px 14px #1420300a}.admin-stat b{display:block;color:#861923;font-size:1.8rem}.admin-stat span{color:#68717d;font-size:.86rem}.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.admin-row{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:10px 0}.admin-row p{margin:5px 0;color:#66717d}.admin-row .acts{display:flex;gap:6px;flex-wrap:wrap}@media(max-width:700px){.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-row{align-items:flex-start;flex-direction:column}.admin-tabs .btn{flex:1 1 44%}}
