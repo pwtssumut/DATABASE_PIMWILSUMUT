@@ -85,7 +85,7 @@ function makeSupabaseApi() {
     },
     async publicContent(table) { return must(await sb.from(table).select('*').eq('published', true).order(table === 'activities' ? 'starts_at' : 'published_at', { ascending: false }).limit(8)); },
     async listReferees(manage=false) {
-      let q=sb.from('referees').select('*').order('full_name');
+      let q=sb.from('referees').select(manage?'*':'id,full_name,license_number,authority_level,specialization,license_year,photo_url,public_bio,is_active').order('full_name');
       if(!manage) q=q.eq('is_active',true);
       return must(await q);
     },
