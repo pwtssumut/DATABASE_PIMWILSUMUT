@@ -22,22 +22,28 @@
       <p>Tapak Suci Putera Muhammadiyah · Sistem Informasi Organisasi</p>
     </div>
   </div>
-  <nav id="nav">
+  <button id="menuToggle" class="menu-toggle" type="button" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  <nav id="nav" class="nav-drawer" aria-label="Navigasi utama">
     <a href="#beranda" data-v="beranda">Beranda</a>
     <a href="#pengurus" data-v="pengurus">Struktur Pengurus</a>
     <a href="#pimda" data-v="pimda">Pimpinan Daerah</a>
-    <a href="#anggota" data-v="anggota">Anggota</a>
+    <a href="#anggota" data-v="anggota">Pencarian Anggota</a>
+    <a href="#kegiatan" data-v="kegiatan">Informasi Kegiatan</a>
+    <a href="#berita" data-v="berita">Berita & Pengumuman</a>
   </nav>
   <div class="top-actions">
     <button id="btnAuth" class="btn ghost">Masuk</button>
   </div>
 </header>
 
+<div id="navShade" class="nav-shade"></div>
 <main>
   <section id="v-beranda" class="view"></section>
   <section id="v-pengurus" class="view"></section>
   <section id="v-pimda" class="view"></section>
   <section id="v-anggota" class="view"></section>
+  <section id="v-kegiatan" class="view"></section>
+  <section id="v-berita" class="view"></section>
 </main>
 
 <footer>
