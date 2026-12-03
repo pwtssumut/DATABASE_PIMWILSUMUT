@@ -440,3 +440,78 @@ dialog{border-radius:7px}
 .nav-shade{z-index:50!important}
 .nav-shade.show{pointer-events:auto}
 .top .nav-drawer a{position:relative;z-index:1;display:block;pointer-events:auto;cursor:pointer}
+
+
+/* MOBILE HEADER REFINEMENT — compact and aligned */
+@media (max-width: 760px){
+  .top{
+    display:flex!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    gap:8px!important;
+    padding:10px 12px!important;
+    min-height:76px;
+  }
+  .top .brand{
+    display:flex!important;
+    flex:1 1 auto!important;
+    min-width:0!important;
+    max-width:none!important;
+    align-items:center!important;
+    gap:8px!important;
+  }
+  .top .brand>div{min-width:0;max-width:150px}
+  .top .logo{
+    width:42px!important;
+    height:42px!important;
+    flex:0 0 42px!important;
+    padding:2px!important;
+  }
+  .top .brand h1{
+    display:-webkit-box!important;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:3;
+    overflow:hidden;
+    max-width:150px!important;
+    margin:0!important;
+    font-size:clamp(.72rem,3.1vw,.86rem)!important;
+    line-height:1.18!important;
+    letter-spacing:0!important;
+    overflow-wrap:normal;
+    text-align:left;
+  }
+  .top .brand p{display:none!important}
+  .top .menu-toggle{
+    width:36px!important;
+    height:36px!important;
+    flex:0 0 36px!important;
+    border-radius:7px!important;
+    margin:0!important;
+  }
+  .top .top-actions{
+    flex:0 0 auto!important;
+    margin:0!important;
+    min-width:0!important;
+  }
+  .top .top-actions .btn{
+    display:inline-flex!important;
+    align-items:center;
+    justify-content:center;
+    white-space:nowrap!important;
+    min-height:36px;
+    max-width:112px;
+    padding:7px 9px!important;
+    font-size:.68rem!important;
+    line-height:1.15!important;
+    border-radius:6px!important;
+  }
+  .top .nav-drawer{z-index:62!important}
+}
+@media(max-width:370px){
+  .top{gap:6px!important;padding-left:9px!important;padding-right:9px!important}
+  .top .brand>div{max-width:125px}
+  .top .brand h1{max-width:125px!important;font-size:.70rem!important}
+  .top .logo{width:38px!important;height:38px!important;flex-basis:38px!important}
+  .top .menu-toggle{width:33px!important;height:34px!important;flex-basis:33px!important}
+  .top .top-actions .btn{max-width:98px;padding:6px 7px!important;font-size:.62rem!important}
+}
