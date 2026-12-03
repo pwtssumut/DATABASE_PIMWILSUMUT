@@ -66,47 +66,49 @@ function makeSupabaseApi() {
     async signIn(phone, password) { must(await sb.auth.signInWithPassword({ email: phoneLoginEmail(phone), password })); },
     async signOut() { await sb.auth.signOut(); },
     async changePassword(pw) { must(await sb.auth.updateUser({ password: pw })); },
-    async stats() { return must(await sb.rpc('statistik')); },
+    async stats() {
+      const [m,p] = await Promise.all([
+        sb.from('members').select('id,category,belt_level,gender,organization_id,is_active', {count:'exact',head:false}),
+        sb.from('organizations').select('id,org_type,name,parent_id').eq('is_active',true)
+      ]);
+      must(m); must(p);
+      const rows=m.data||[], orgs=p.data||[];
+      const per_pimda={},per_tingkatan={},per_jk={L:0,P:0};
+      rows.forEach(x=>{
+        const org=orgs.find(o=>o.id===x.organization_id);
+        if(org){const parent=org.org_type==='pimda'?org.id:org.parent_id;if(parent)per_pimda[parent]=(per_pimda[parent]||0)+1;}
+        if(x.belt_level)per_tingkatan[x.belt_level]=(per_tingkatan[x.belt_level]||0)+1;
+        if(x.gender==='L'||x.gender==='P')per_jk[x.gender]++;
+      });
+      return {total:m.count??rows.length,aktif:rows.filter(x=>x.is_active).length,per_pimda,per_tingkatan,per_jk};
+    },
     async publicContent(table) { return must(await sb.from(table).select('*').eq('published', true).order(table === 'activities' ? 'starts_at' : 'published_at', { ascending: false }).limit(8)); },
 
-    async listPimda() { return must(await sb.from('pimda_publik').select('*').order('urut')); },
-    async getPimda(id) { return must(await sb.from('pimda').select('*').eq('id', id).single()); },
+    async listPimda() {
+      const rows=must(await sb.from('organizations').select('id,name,code,parent_id,org_type,is_active').eq('org_type','pimda').eq('is_active',true).order('name'));
+      return rows.map((x,i)=>({id:x.id,nama:x.name,no_pimda:x.code||'',urut:i+1,status:x.is_active?'aktif':'nonaktif'}));
+    },
+    async getPimda(id) { const x=must(await sb.from('organizations').select('*').eq('id',id).single()); return {id:x.id,nama:x.name,no_pimda:x.code||'',alamat:x.address||'',telepon:x.phone||''}; },
     async savePimda(o, isNew) {
       if (isNew) must(await sb.from('pimda').insert(o));
       else { const [id, rest] = strip(o); must(await sb.from('pimda').update(rest).eq('id', id)); }
     },
     async deletePimda(id) { must(await sb.from('pimda').delete().eq('id', id)); },
 
-    async listPengurus(loggedIn) {
-      const pub = must(await sb.from('pengurus_publik').select('*').order('urut'));
-      if (!loggedIn) return pub;
-      const full = must(await sb.from('pengurus').select('*'));
-      const m = new Map(full.map(x => [x.id, x]));
-      return pub.map(x => m.get(x.id) || x);
-    },
+    async listPengurus(loggedIn) { return []; },
     async savePengurus(o, isNew) {
       if (isNew) must(await sb.from('pengurus').insert(o));
       else { const [id, rest] = strip(o); must(await sb.from('pengurus').update(rest).eq('id', id)); }
     },
     async deletePengurus(id) { must(await sb.from('pengurus').delete().eq('id', id)); },
 
-    async listCabang(loggedIn) {
-      const pub = must(await sb.from('cabang_publik').select('*').order('urut').order('nama'));
-      if (!loggedIn) return pub;
-      const full = must(await sb.from('cabang').select('*'));
-      const m = new Map(full.map(x => [x.id, x])); return pub.map(x => m.get(x.id) || x);
-    },
+    async listCabang(loggedIn) { return []; },
     async saveCabang(o, isNew) {
       if (isNew) must(await sb.from('cabang').insert(o));
       else { const [id, rest] = strip(o); must(await sb.from('cabang').update(rest).eq('id', id)); }
     },
     async deleteCabang(id) { must(await sb.from('cabang').delete().eq('id', id)); },
-    async listUnit(loggedIn) {
-      const pub = must(await sb.from('unit_publik').select('*').order('urut').order('nama'));
-      if (!loggedIn) return pub;
-      const full = must(await sb.from('unit_latihan').select('*'));
-      const m = new Map(full.map(x => [x.id, x])); return pub.map(x => m.get(x.id) || x);
-    },
+    async listUnit(loggedIn) { return []; },
     async saveUnit(o, isNew) {
       if (isNew) must(await sb.from('unit_latihan').insert(o));
       else { const [id, rest] = strip(o); must(await sb.from('unit_latihan').update(rest).eq('id', id)); }
