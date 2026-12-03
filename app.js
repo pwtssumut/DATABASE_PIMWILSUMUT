@@ -242,7 +242,7 @@ function renderBeranda() {
   const jk=[['Laki-laki',st.per_jk.L||0],['Perempuan',st.per_jk.P||0]],target=D.config.jumlah_pimda_target||23;
   $('#v-beranda').innerHTML=`
     <div class="hero hero-home"><div class="hero-copy"><span class="eyebrow">PIMPINAN WILAYAH VIII · SUMATERA UTARA</span><h2>Selamat Datang di Portal Resmi Tapak Suci Sumatera Utara</h2><p>Sistem informasi organisasi, data anggota, kegiatan, dan berita Pimpinan Wilayah VIII.</p><div class="hero-actions"><a class="btn gold" href="#pimda">Jelajahi Pimda</a><a class="btn hero-outline" href="#anggota">Cari Anggota</a></div></div><img src="logo.png" alt="Logo Tapak Suci"></div>
-    <div class="searchbox"><input type="search" id="hq" placeholder="Cari nama atau NIA anggota..." autocomplete="off" aria-label="Cari anggota"><div id="hres"></div></div>
+    <div class="searchbox"><input type="search" id="hq" placeholder="Cari nama anggota..." autocomplete="off" aria-label="Cari anggota"><div id="hres"></div></div>
     <div class="grid stats"><div class="stat"><b>${st.total}</b><span>Total anggota</span></div><div class="stat"><b>${st.aktif}</b><span>Anggota aktif</span></div><div class="stat"><b>${D.pimda.length}<small style="font-size:1rem;color:var(--mute)"> / ${target}</small></b><span>Pimpinan Daerah</span></div><div class="stat"><b>${D.cabang.length}</b><span>Pimpinan Cabang</span></div><div class="stat"><b>${D.unit.length}</b><span>Unit Latihan</span></div></div>
     <div class="home-section-head"><div><span class="eyebrow">KABAR TERBARU</span><h2>Berita & Informasi</h2></div><a href="#berita">Lihat semua berita →</a></div>
     <div id="homeNews" class="content-cards"><div class="empty">Memuat berita...</div></div>
@@ -417,7 +417,7 @@ function renderAnggota() {
       ${editor ? '<button class="btn" id="btnTpl">Template CSV</button><button class="btn" id="btnImport">Impor CSV</button><button class="btn primary" data-add="anggota">+ Tambah anggota</button>' : ''}
     </div></div>
     <div class="toolbar">
-      <input type="search" id="fq" placeholder="Cari nama atau NIA..." value="${esc(S.q)}">
+      <input type="search" id="fq" placeholder="Cari nama anggota..." value="${esc(S.q)}">
       <select id="fj"><option value="">Semua jenjang</option>${opt((D.config.jenjang || []).map(g => g.nama), S.jenjang)}</select>
       <select id="fp"><option value="">Semua Pimda</option>${opt(D.pimda.map(p => [p.id, p.nama]), S.pimda)}</select>
       ${S.pimda ? `<select id="fc"><option value="">Semua cabang</option>${opt(D.cabang.filter(c => c.pimda_id === S.pimda).map(c => [c.id, c.nama]), S.cabang)}</select>` : ''}
