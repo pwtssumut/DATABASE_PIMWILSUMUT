@@ -85,11 +85,8 @@ function makeSupabaseApi() {
     },
     async publicContent(table) { return must(await sb.from(table).select('*').eq('published', true).order(table === 'activities' ? 'starts_at' : 'published_at', { ascending: false }).limit(8)); },
     async listReferees(manage=false) {
-      let q=sb.from('referees').select(manage?'id,full_name,license_number,authority_level,organization_id,specialization,license_year,expiry_date,photo_url,public_bio,is_active':'id,full_name,authority_level,organization_id,photo_url').order('full_name');
-      if(!manage) q=q.eq('is_active',true);
-      const rows=must(await q);
-      const orgs=must(await sb.from('organizations').select('id,name,parent_id,org_type'));
-      return rows.map(r=>({...r,area_name:(()=>{const o=orgs.find(x=>x.id===r.organization_id);if(!o)return 'Sumatera Utara';const p=orgs.find(x=>x.id===o.parent_id);return p?o.name+' · '+p.name:o.name;})()}));
+      if(!manage) return must(await sb.from('referee_directory').select('id,full_name,authority_level,photo_url,area_name,parent_area').order('full_name')).map(r=>({...r,area_name:[r.area_name,r.parent_area].filter(Boolean).join(' · ')||'Sumatera Utara'}));
+      return must(await sb.from('referees').select('id,full_name,license_number,authority_level,organization_id,specialization,license_year,expiry_date,photo_url,public_bio,is_active').order('full_name'));
     },
     async saveReferee(row,id) {
       const payload={...row,updated_at:new Date().toISOString(),updated_by:(await sb.auth.getUser()).data.user?.id||null};
@@ -131,23 +128,15 @@ function makeSupabaseApi() {
     async deleteUnit(id) { must(await sb.from('unit_latihan').delete().eq('id', id)); },
 
     async listAnggota(p) {
-      let q=sb.from('members').select('id,full_name,category,belt_level,photo_url,organization_id,is_active,organization:organizations(id,name,parent_id,org_type)',{count:'exact'});
+      let q=sb.from('member_directory').select('id,full_name,belt_level,photo_url,organization_id,area_name,parent_area',{count:'exact'});
       if(p.pimda) q=q.eq('organization_id',p.pimda);
       if(p.tingkatan) q=q.eq('belt_level',p.tingkatan);
       if(p.jenjangNames?.length) q=q.in('belt_level',p.jenjangNames);
-      if(p.status==='Aktif') q=q.eq('is_active',true);
-      if(p.status==='Tidak Aktif') q=q.eq('is_active',false);
       const term=clean(p.q); if(term) q=q.ilike('full_name',`%${term}%`);
       const from=(p.page-1)*p.size;
       const r=await q.order('full_name').range(from,from+p.size-1);
       if(r.error) throw new Error(r.error.message);
-      const orgs=must(await sb.from('organizations').select('id,name,parent_id,org_type'));
-      const rows=(r.data||[]).map(x=>{
-        const o=orgs.find(z=>z.id===x.organization_id)||x.organization||null;
-        const parent=o?orgs.find(z=>z.id===o.parent_id):null;
-        const area=o?(parent?o.name+' · '+parent.name:o.name):'Sumatera Utara';
-        return {id:x.id,nama:x.full_name,tingkatan:x.belt_level||x.category||'-',photo_url:x.photo_url||'',area_name:area,status:x.is_active?'Aktif':'Tidak Aktif',pimda_id:o?.org_type==='pimda'?o.id:(parent?.org_type==='pimda'?parent.id:''),organization_id:x.organization_id};
-      });
+      const rows=(r.data||[]).map(x=>({id:x.id,nama:x.full_name,tingkatan:x.belt_level||'-',photo_url:x.photo_url||'',area_name:[x.area_name,x.parent_area].filter(Boolean).join(' · ')||'Sumatera Utara',pimda_id:x.organization_id}));
       return {rows,total:r.count||0};
     },
     async getAnggota(id, full) {
