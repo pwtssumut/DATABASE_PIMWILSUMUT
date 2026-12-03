@@ -176,7 +176,7 @@
     const el=$('#activitiesAdminList');el.textContent='Memuat kegiatan...';
     const {data,error}=await state.sb.from('activities').select('id,title,location,starts_at,cover_url,published').order('starts_at',{ascending:false}).limit(100);
     if(error){el.textContent=error.message;return;}
-    el.innerHTML=data?.length?data.map(x=>'<article class="record-card"><div><b>'+esc(x.title)+'</b><small>'+esc(x.location||'-')+' · '+esc(x.starts_at?new Date(x.starts_at).toLocaleString('id-ID'):'Waktu belum ditentukan')+' · '+(x.published?'Dipublikasikan':'Draft')+'</small></div></article>').join(''):'<div class="empty">Belum ada kegiatan.</div>';
+    el.innerHTML=data?.length?data.map(x=>'<article class="record-card">'+(x.cover_url?'<img class="admin-cover" src="'+esc(x.cover_url)+'" alt="">':'')+'<div><b>'+esc(x.title)+'</b><small>'+esc(x.location||'-')+' · '+esc(x.starts_at?new Date(x.starts_at).toLocaleString('id-ID'):'Waktu belum ditentukan')+' · '+(x.published?'Dipublikasikan':'Draft')+'</small></div></article>').join(''):'<div class="empty">Belum ada kegiatan.</div>';
   }
   async function saveActivity(e){
     e.preventDefault();const f=new FormData(e.currentTarget);
@@ -187,7 +187,7 @@
     const el=$('#announcementsAdminList');el.textContent='Memuat berita...';
     const {data,error}=await state.sb.from('announcements').select('id,title,summary,cover_url,published,published_at').order('created_at',{ascending:false}).limit(100);
     if(error){el.textContent=error.message;return;}
-    el.innerHTML=data?.length?data.map(x=>'<article class="record-card"><div><b>'+esc(x.title)+'</b><p>'+esc(x.summary||'')+'</p><small>'+(x.published?'Dipublikasikan':'Draft')+'</small></div></article>').join(''):'<div class="empty">Belum ada berita atau pengumuman.</div>';
+    el.innerHTML=data?.length?data.map(x=>'<article class="record-card">'+(x.cover_url?'<img class="admin-cover" src="'+esc(x.cover_url)+'" alt="">':'')+'<div><b>'+esc(x.title)+'</b><p>'+esc(x.summary||'')+'</p><small>'+(x.published?'Dipublikasikan':'Draft')+'</small></div></article>').join(''):'<div class="empty">Belum ada berita atau pengumuman.</div>';
   }
   async function saveAnnouncement(e){
     e.preventDefault();const f=new FormData(e.currentTarget),title=String(f.get('title')).trim();
