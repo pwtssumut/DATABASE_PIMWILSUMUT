@@ -53,7 +53,7 @@ function makeSupabaseApi() {
   const sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
   const must = r => { if (r.error) throw new Error(r.error.message); return r.data; };
   const clean = s => String(s || '').replace(/[,()%*\\]/g, ' ').trim();
-  const ANG_PUB = 'id,nama,nia,jk,pimda_id,cabang_id,unit_id,tingkatan,status,tahun_bergabung,foto_path,riwayat,updated_at';
+  const ANG_PUB = 'id,full_name,category,belt_level,photo_url,organization_id,is_active';
   const phoneLoginEmail = value => { let n=String(value||'').replace(/[^0-9]/g,''); if(n.startsWith('0')) n='62'+n.slice(1); else if(n.startsWith('8')) n='62'+n; if(!n.startsWith('62')) throw new Error('Gunakan nomor HP Indonesia, misalnya 085223070463.'); return n+'@login.simts-pw8-sumut.id'; };
   const strip = o => { const { id, updated_at, ...rest } = o; return [id, rest]; };
   return {
@@ -85,9 +85,11 @@ function makeSupabaseApi() {
     },
     async publicContent(table) { return must(await sb.from(table).select('*').eq('published', true).order(table === 'activities' ? 'starts_at' : 'published_at', { ascending: false }).limit(8)); },
     async listReferees(manage=false) {
-      let q=sb.from('referees').select(manage?'*':'id,full_name,license_number,authority_level,specialization,license_year,photo_url,public_bio,is_active').order('full_name');
+      let q=sb.from('referees').select(manage?'id,full_name,license_number,authority_level,organization_id,specialization,license_year,expiry_date,photo_url,public_bio,is_active':'id,full_name,authority_level,organization_id,photo_url').order('full_name');
       if(!manage) q=q.eq('is_active',true);
-      return must(await q);
+      const rows=must(await q);
+      const orgs=must(await sb.from('organizations').select('id,name,parent_id,org_type'));
+      return rows.map(r=>({...r,area_name:(()=>{const o=orgs.find(x=>x.id===r.organization_id);if(!o)return 'Sumatera Utara';const p=orgs.find(x=>x.id===o.parent_id);return p?o.name+' · '+p.name:o.name;})()}));
     },
     async saveReferee(row,id) {
       const payload={...row,updated_at:new Date().toISOString(),updated_by:(await sb.auth.getUser()).data.user?.id||null};
@@ -129,19 +131,24 @@ function makeSupabaseApi() {
     async deleteUnit(id) { must(await sb.from('unit_latihan').delete().eq('id', id)); },
 
     async listAnggota(p) {
-      let q = sb.from(p.full ? 'anggota' : 'anggota_publik').select(p.full ? '*' : ANG_PUB, { count: 'exact' });
-      if (p.pimda) q = q.eq('pimda_id', p.pimda);
-      if (p.cabang) q = q.eq('cabang_id', p.cabang);
-      if (p.unit) q = q.eq('unit_id', p.unit);
-      if (p.tingkatan) q = q.eq('tingkatan', p.tingkatan);
-      else if (p.jenjangNames) q = q.in('tingkatan', p.jenjangNames);
-      if (p.status) q = q.eq('status', p.status);
-      const s = clean(p.q);
-      if (s) q = q.or(`nama.ilike.%${s}%,nia.ilike.%${s}%`);
-      const from = (p.page - 1) * p.size;
-      const r = await q.order('nama').range(from, from + p.size - 1);
-      if (r.error) throw new Error(r.error.message);
-      return { rows: r.data, total: r.count || 0 };
+      let q=sb.from('members').select('id,full_name,category,belt_level,photo_url,organization_id,is_active,organization:organizations(id,name,parent_id,org_type)',{count:'exact'});
+      if(p.pimda) q=q.eq('organization_id',p.pimda);
+      if(p.tingkatan) q=q.eq('belt_level',p.tingkatan);
+      if(p.jenjangNames?.length) q=q.in('belt_level',p.jenjangNames);
+      if(p.status==='Aktif') q=q.eq('is_active',true);
+      if(p.status==='Tidak Aktif') q=q.eq('is_active',false);
+      const term=clean(p.q); if(term) q=q.ilike('full_name',`%${term}%`);
+      const from=(p.page-1)*p.size;
+      const r=await q.order('full_name').range(from,from+p.size-1);
+      if(r.error) throw new Error(r.error.message);
+      const orgs=must(await sb.from('organizations').select('id,name,parent_id,org_type'));
+      const rows=(r.data||[]).map(x=>{
+        const o=orgs.find(z=>z.id===x.organization_id)||x.organization||null;
+        const parent=o?orgs.find(z=>z.id===o.parent_id):null;
+        const area=o?(parent?o.name+' · '+parent.name:o.name):'Sumatera Utara';
+        return {id:x.id,nama:x.full_name,tingkatan:x.belt_level||x.category||'-',photo_url:x.photo_url||'',area_name:area,status:x.is_active?'Aktif':'Tidak Aktif',pimda_id:o?.org_type==='pimda'?o.id:(parent?.org_type==='pimda'?parent.id:''),organization_id:x.organization_id};
+      });
+      return {rows,total:r.count||0};
     },
     async getAnggota(id, full) {
       return must(await sb.from(full ? 'anggota' : 'anggota_publik').select(full ? '*' : ANG_PUB).eq('id', id).single());
@@ -293,14 +300,12 @@ async function renderWasit(){
     const rows=await api.listReferees(manager);
     const paint=(list)=>{const box=$('#refereeList');if(!box)return;box.innerHTML=list.length?list.map(r=>`<article class="referee-card">
       ${r.photo_url?`<img src="${esc(r.photo_url)}" alt="Foto ${esc(r.full_name)}">`:'<div class="referee-avatar">TS</div>'}
-      <div class="referee-info"><span class="referee-level level-${esc(r.authority_level)}">WASIT ${esc(r.authority_level).toUpperCase()}</span><h3>${esc(r.full_name)}</h3>
-      <p>${esc(r.specialization||'Wasit dan/atau Juri Tapak Suci')}</p>
-      <small>Lisensi: ${esc(r.license_number||'Belum dicantumkan')} ${r.license_year?' · '+esc(r.license_year):''}</small>
-      ${r.public_bio?`<p class="referee-bio">${esc(r.public_bio)}</p>`:''}
+      <div class="referee-info"><span class="referee-level level-${esc(r.authority_level)}">TINGKAT ${esc(r.authority_level).toUpperCase()}</span><h3>${esc(r.full_name)}</h3>
+      <p>${esc(r.area_name||'Sumatera Utara')}</p>
       ${manager?`<div class="referee-manage"><button class="btn sm" data-referee-edit="${r.id}">Ubah</button><button class="btn sm danger" data-referee-del="${r.id}">Hapus</button></div>`:''}
       </div></article>`).join(''):'<div class="empty">Belum ada profil wasit dan juri yang dipublikasikan.</div>';};
     paint(rows);
-    $('#wasitSearch').oninput=e=>{const q=e.target.value.toLowerCase();paint(rows.filter(r=>(r.full_name+' '+(r.license_number||'')+' '+r.authority_level).toLowerCase().includes(q)));};
+    $('#wasitSearch').oninput=e=>{const q=e.target.value.toLowerCase();paint(rows.filter(r=>(r.full_name+' '+(r.area_name||'')+' '+r.authority_level).toLowerCase().includes(q)));};
     $('#wasitLogin')?.addEventListener('click',openWasitLogin);
     $('#addReferee')?.addEventListener('click',()=>openRefereeForm());
   }catch(e){$('#refereeList').innerHTML='<div class="empty">Gagal memuat profil: '+esc(e.message)+'</div>';}
@@ -447,11 +452,11 @@ function drawAnggotaTable() {
   const box = $('#anggotaTable'); if (!box) return;
   const pages = Math.max(1, Math.ceil(LIST.total / PAGE));
   box.innerHTML = `
-    <div class="tbl-wrap"><table><thead><tr><th>No</th><th>Nama</th><th>NIA</th><th>L/P</th><th>Pimda</th><th>Cabang / Unit</th><th>Tingkatan</th><th>Status</th><th></th></tr></thead><tbody>
-    ${LIST.rows.map((x, i) => `<tr data-detail="${x.id}"><td>${(S.page - 1) * PAGE + i + 1}</td><td><span class="nm">${avatar(x, 28, true)}<b>${esc(x.nama)}</b></span></td><td>${esc(x.nia || '-')}</td><td>${esc(x.jk || '')}</td><td>${esc(pimdaName(x.pimda_id))}</td><td>${esc([cabangName(x.cabang_id), unitName(x.unit_id)].filter(Boolean).join(' / ') || '-')}</td><td>${tkCell(x.tingkatan)}</td>
-    <td><span class="tag ${x.status === 'Aktif' ? 'ok' : 'off'}">${esc(x.status || '-')}</span></td>
-    <td>${canPimda(x.pimda_id) ? `<button class="btn sm" data-edit="anggota" data-id="${x.id}">Ubah</button> <button class="btn sm danger" data-del="anggota" data-id="${x.id}">Hapus</button>` : ''}</td></tr>`).join('')}
-    </tbody></table>${LIST.rows.length ? '' : '<div class="empty">Tidak ada data yang cocok</div>'}</div>
+    <div class="member-directory">${LIST.rows.map(x=>`<article class="member-public-card">
+      ${x.photo_url?`<img src="${esc(x.photo_url)}" alt="" loading="lazy">`:'<div class="member-public-avatar">TS</div>'}
+      <div class="member-public-info"><h3>${esc(x.nama)}</h3><span class="member-belt">${esc(x.tingkatan||'-')}</span><p>${esc(x.area_name||'Sumatera Utara')}</p></div>
+      ${canPimda(x.pimda_id)?`<div class="member-public-actions"><button class="btn sm" data-edit="anggota" data-id="${x.id}">Ubah</button><button class="btn sm danger" data-del="anggota" data-id="${x.id}">Hapus</button></div>`:''}
+    </article>`).join('')||'<div class="empty">Tidak ada data anggota yang cocok.</div>'}</div>
     <div class="pager"><span>${LIST.total} anggota ditemukan</span><div>
       <button class="btn sm" id="pp" ${S.page <= 1 ? 'disabled' : ''}>‹ Sebelumnya</button><span>Hal. ${S.page} / ${pages}</span>
       <button class="btn sm" id="pn" ${S.page >= pages ? 'disabled' : ''}>Berikutnya ›</button></div></div>`;
