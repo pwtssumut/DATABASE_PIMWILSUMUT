@@ -174,18 +174,18 @@
   }
   async function loadActivities(){
     const el=$('#activitiesAdminList');el.textContent='Memuat kegiatan...';
-    const {data,error}=await state.sb.from('activities').select('id,title,location,starts_at,published').order('starts_at',{ascending:false}).limit(100);
+    const {data,error}=await state.sb.from('activities').select('id,title,location,starts_at,cover_url,published').order('starts_at',{ascending:false}).limit(100);
     if(error){el.textContent=error.message;return;}
     el.innerHTML=data?.length?data.map(x=>'<article class="record-card"><div><b>'+esc(x.title)+'</b><small>'+esc(x.location||'-')+' · '+esc(x.starts_at?new Date(x.starts_at).toLocaleString('id-ID'):'Waktu belum ditentukan')+' · '+(x.published?'Dipublikasikan':'Draft')+'</small></div></article>').join(''):'<div class="empty">Belum ada kegiatan.</div>';
   }
   async function saveActivity(e){
     e.preventDefault();const f=new FormData(e.currentTarget);
-    const row={title:String(f.get('title')).trim(),location:String(f.get('location')||'').trim()||null,starts_at:f.get('starts_at')?new Date(f.get('starts_at')).toISOString():null,description:String(f.get('description')||'').trim()||null,published:f.get('published')==='on',created_by:state.profile.id};
+    const row={title:String(f.get('title')).trim(),location:String(f.get('location')||'').trim()||null,starts_at:f.get('starts_at')?new Date(f.get('starts_at')).toISOString():null,description:String(f.get('description')||'').trim()||null,cover_url:String(f.get('cover_url')||'').trim()||null,published:f.get('published')==='on',created_by:state.profile.id};
     const {error}=await state.sb.from('activities').insert(row);if(error){notify(error.message,'error');return;}e.currentTarget.reset();notify('Kegiatan berhasil disimpan.','success');await loadActivities();
   }
   async function loadAnnouncements(){
     const el=$('#announcementsAdminList');el.textContent='Memuat berita...';
-    const {data,error}=await state.sb.from('announcements').select('id,title,summary,published,published_at').order('created_at',{ascending:false}).limit(100);
+    const {data,error}=await state.sb.from('announcements').select('id,title,summary,cover_url,published,published_at').order('created_at',{ascending:false}).limit(100);
     if(error){el.textContent=error.message;return;}
     el.innerHTML=data?.length?data.map(x=>'<article class="record-card"><div><b>'+esc(x.title)+'</b><p>'+esc(x.summary||'')+'</p><small>'+(x.published?'Dipublikasikan':'Draft')+'</small></div></article>').join(''):'<div class="empty">Belum ada berita atau pengumuman.</div>';
   }
@@ -193,7 +193,7 @@
     e.preventDefault();const f=new FormData(e.currentTarget),title=String(f.get('title')).trim();
     const slug=title.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+Date.now().toString().slice(-6);
     const published=f.get('published')==='on';
-    const row={title,slug,summary:String(f.get('summary')||'').trim()||null,body:String(f.get('body')||'').trim()||null,published,published_at:published?new Date().toISOString():null,author_id:state.profile.id};
+    const row={title,slug,summary:String(f.get('summary')||'').trim()||null,cover_url:String(f.get('cover_url')||'').trim()||null,body:String(f.get('body')||'').trim()||null,published,published_at:published?new Date().toISOString():null,author_id:state.profile.id};
     const {error}=await state.sb.from('announcements').insert(row);if(error){notify(error.message,'error');return;}e.currentTarget.reset();notify('Berita berhasil disimpan.','success');await loadAnnouncements();
   }
   async function loadContacts(){
