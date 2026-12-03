@@ -433,3 +433,10 @@ dialog{border-radius:7px}
  .view-back{padding:0 13px;flex-wrap:wrap}
 }
 @media(min-width:761px){.nav-shade{display:block}}
+
+/* FIX: keep the header/sidebar above the page-dimming backdrop */
+.top{z-index:60!important}
+.top .nav-drawer{z-index:62!important;pointer-events:auto}
+.nav-shade{z-index:50!important}
+.nav-shade.show{pointer-events:auto}
+.top .nav-drawer a{position:relative;z-index:1;display:block;pointer-events:auto;cursor:pointer}
