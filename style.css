@@ -1051,3 +1051,58 @@ footer strong{color:#ffe45b}
   .top .top-actions .btn{padding:7px 9px;font-size:.76rem}
   .top .nav-drawer{width:min(320px,88vw)!important;padding-top:100px}
 }
+
+
+/* FIX FINAL SIDEBAR FULL SCREEN — lepaskan drawer dari containing block header */
+.top{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  transform:none!important;
+  filter:none!important;
+  contain:none!important;
+}
+.top .nav-drawer{
+  position:fixed!important;
+  inset:0 auto 0 0!important;
+  height:100vh!important;
+  height:100dvh!important;
+  min-height:100vh!important;
+  max-height:100vh!important;
+  max-height:100dvh!important;
+  width:min(330px,88vw)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  padding:100px 18px 28px!important;
+  margin:0!important;
+  border-radius:0!important;
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  flex-wrap:nowrap!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  transform:translateX(-105%)!important;
+  transition:transform .25s ease!important;
+  z-index:1002!important;
+}
+.top .nav-drawer.open{transform:translateX(0)!important}
+.top .nav-drawer a{
+  display:block!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-height:44px;
+  white-space:normal!important;
+}
+.nav-shade{
+  position:fixed!important;
+  inset:0!important;
+  z-index:1000!important;
+  height:100vh!important;
+  height:100dvh!important;
+}
+.top{z-index:1001!important}
+.top .nav-drawer{z-index:1002!important}
+@media(max-width:760px){
+  .top .nav-drawer{width:min(320px,88vw)!important;padding:100px 16px 28px!important}
+}
