@@ -31,6 +31,7 @@ const tkGroups = cur => (D.config.jenjang || []).map(g => `<optgroup label="${es
 /* ---------- Hak akses di sisi tampilan (penjaga sebenarnya: database) ---------- */
 const isAdmin = () => !!ME && ['admin','super_admin'].includes(ME.role);
 const isPimdaUser = () => !!ME && ['pimda','pimda_admin'].includes(ME.role);
+const isWasitAdmin = () => !!ME && ME.role === 'wasit_juri_admin' && ME.status === 'approved';
 const myPimda = () => (ME && ME.pimda_id) || '';
 const canPimda = id => !!id && (isAdmin() || (isPimdaUser() && myPimda() === id));
 const canEditPengurus = p => p.pimda_id ? canPimda(p.pimda_id) : isAdmin();
@@ -83,6 +84,18 @@ function makeSupabaseApi() {
       return {total:m.count??rows.length,aktif:rows.filter(x=>x.is_active).length,per_pimda,per_tingkatan,per_jk};
     },
     async publicContent(table) { return must(await sb.from(table).select('*').eq('published', true).order(table === 'activities' ? 'starts_at' : 'published_at', { ascending: false }).limit(8)); },
+    async listReferees(manage=false) {
+      let q=sb.from('referees').select('*').order('full_name');
+      if(!manage) q=q.eq('is_active',true);
+      return must(await q);
+    },
+    async saveReferee(row,id) {
+      const payload={...row,updated_at:new Date().toISOString(),updated_by:(await sb.auth.getUser()).data.user?.id||null};
+      if(id) must(await sb.from('referees').update(payload).eq('id',id));
+      else {payload.created_by=(await sb.auth.getUser()).data.user?.id||null;must(await sb.from('referees').insert(payload));}
+    },
+    async deleteReferee(id) { must(await sb.from('referees').delete().eq('id',id)); },
+
 
     async listPimda() {
       const rows=must(await sb.from('organizations').select('id,name,code,parent_id,org_type,is_active').eq('org_type','pimda').eq('is_active',true).order('name'));
@@ -209,7 +222,7 @@ async function syncSession() {
 }
 function refreshAuth() {
   const b = $('#btnAuth');
-  b.textContent = !ME ? 'Masuk' : '👤 ' + (isAdmin() ? 'Super Admin PW VIII' : isPimdaUser() ? (ME.nama || 'Admin Pimda') : (ME.nama || 'Akun'));
+  b.textContent = !ME ? 'Masuk' : '👤 ' + (isAdmin() ? 'Super Admin PW VIII' : isWasitAdmin() ? 'Lembaga Wasit & Juri' : isPimdaUser() ? (ME.nama || 'Admin Pimda') : (ME.nama || 'Akun'));
 }
 
 /* ---------- Beranda ---------- */
@@ -265,6 +278,56 @@ function wireSearch() {
   };
   inp.oninput = () => { clearTimeout(timer); timer = setTimeout(run, 280); };
   run();
+}
+
+
+/* ---------- Profil Wasit & Juri Sumatera Utara ---------- */
+async function renderWasit(){
+  const el=$('#v-wasit');
+  const manager=isWasitAdmin()||isAdmin();
+  el.innerHTML=`<div class="page-heading"><span class="eyebrow">LEMBAGA WASIT DAN JURI</span><h2>Profil Wasit & Juri Tapak Suci Sumatera Utara</h2><p class="sub">Direktori resmi berdasarkan tingkat kewenangan dan lisensi.</p></div>
+    <div class="wasit-intro"><div><b>NASIONAL</b><span>Wasit/Juri berlisensi nasional</span></div><div><b>WILAYAH</b><span>Wasit/Juri berlisensi wilayah</span></div><div><b>CABANG</b><span>Wasit/Juri tingkat cabang</span></div></div>
+    <div class="wasit-toolbar"><div><input id="wasitSearch" type="search" placeholder="Cari nama atau nomor lisensi..."></div><div class="wasit-actions">${manager?'<button class="btn primary" id="addReferee">+ Tambah profil</button>':'<button class="btn gold" id="wasitLogin">Login Lembaga Wasit & Juri</button>'}</div></div>
+    <div id="refereeList" class="referee-grid"><div class="empty">Memuat profil wasit dan juri...</div></div>`;
+  try{
+    const rows=await api.listReferees(manager);
+    const paint=(list)=>{const box=$('#refereeList');if(!box)return;box.innerHTML=list.length?list.map(r=>`<article class="referee-card">
+      ${r.photo_url?`<img src="${esc(r.photo_url)}" alt="Foto ${esc(r.full_name)}">`:'<div class="referee-avatar">TS</div>'}
+      <div class="referee-info"><span class="referee-level level-${esc(r.authority_level)}">WASIT ${esc(r.authority_level).toUpperCase()}</span><h3>${esc(r.full_name)}</h3>
+      <p>${esc(r.specialization||'Wasit dan/atau Juri Tapak Suci')}</p>
+      <small>Lisensi: ${esc(r.license_number||'Belum dicantumkan')} ${r.license_year?' · '+esc(r.license_year):''}</small>
+      ${r.public_bio?`<p class="referee-bio">${esc(r.public_bio)}</p>`:''}
+      ${manager?`<div class="referee-manage"><button class="btn sm" data-referee-edit="${r.id}">Ubah</button><button class="btn sm danger" data-referee-del="${r.id}">Hapus</button></div>`:''}
+      </div></article>`).join(''):'<div class="empty">Belum ada profil wasit dan juri yang dipublikasikan.</div>';};
+    paint(rows);
+    $('#wasitSearch').oninput=e=>{const q=e.target.value.toLowerCase();paint(rows.filter(r=>(r.full_name+' '+(r.license_number||'')+' '+r.authority_level).toLowerCase().includes(q)));};
+    $('#wasitLogin')?.addEventListener('click',openWasitLogin);
+    $('#addReferee')?.addEventListener('click',()=>openRefereeForm());
+  }catch(e){$('#refereeList').innerHTML='<div class="empty">Gagal memuat profil: '+esc(e.message)+'</div>';}
+}
+function openWasitLogin(){
+  dialog(`<h3>Login Lembaga Wasit & Juri</h3><p class="sub">Masuk menggunakan nomor HP dan kata sandi akun Lembaga Wasit & Juri yang telah disetujui Super Admin PW VIII.</p>
+    <form id="frmWasitLogin" class="frm"><label class="full">Nomor HP<input name="phone" type="tel" inputmode="tel" required placeholder="Nomor HP terdaftar"></label><label class="full">Kata sandi<input name="password" type="password" required></label>
+    <div class="dlg-actions full"><button type="button" class="btn" id="cancelWasitLogin">Batal</button><button class="btn primary">Masuk</button></div></form>`);
+  $('#cancelWasitLogin').onclick=closeDlg;
+  $('#frmWasitLogin').onsubmit=async e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));const b=e.target.querySelector('button.primary');b.disabled=true;b.textContent='Memeriksa...';try{await api.signIn(o.phone,o.password);await syncSession();if(!isWasitAdmin()&&!isAdmin()){await api.signOut();ME=null;throw new Error('Akun ini belum diberi peran Lembaga Wasit & Juri oleh Super Admin.');}closeDlg();rerender();toast('Berhasil masuk ke Portal Lembaga Wasit & Juri.');}catch(err){toast(err.message,true);b.disabled=false;b.textContent='Masuk';}};
+}
+async function openRefereeForm(id){
+  if(!(isWasitAdmin()||isAdmin()))return toast('Akses khusus Lembaga Wasit & Juri.',true);
+  let row={};if(id){try{row=(await api.listReferees(true)).find(x=>x.id===id)||{};}catch(e){return toast(e.message,true);}}
+  dialog(`<h3>${id?'Ubah':'Tambah'} Profil Wasit & Juri</h3>
+    <form id="frmReferee" class="frm">
+    <label class="full">Nama lengkap *<input name="full_name" required value="${esc(row.full_name||'')}"></label>
+    <label>Nomor lisensi/sertifikat<input name="license_number" value="${esc(row.license_number||'')}"></label>
+    <label>Tingkat kewenangan *<select name="authority_level" required><option value="nasional" ${row.authority_level==='nasional'?'selected':''}>Nasional</option><option value="wilayah" ${row.authority_level==='wilayah'?'selected':''}>Wilayah</option><option value="cabang" ${row.authority_level==='cabang'?'selected':''}>Cabang</option></select></label>
+    <label>Bidang/Spesialisasi<input name="specialization" value="${esc(row.specialization||'')}" placeholder="Wasit, Juri, atau keduanya"></label>
+    <label>Tahun lisensi<input name="license_year" type="number" min="1950" max="2100" value="${esc(row.license_year||'')}"></label>
+    <label class="full">URL foto profil<input name="photo_url" type="url" value="${esc(row.photo_url||'')}" placeholder="https://..."></label>
+    <label class="full">Profil singkat<textarea name="public_bio" rows="3">${esc(row.public_bio||'')}</textarea></label>
+    <label class="full checkline"><input name="is_active" type="checkbox" ${row.is_active===false?'':'checked'}> Tampilkan pada direktori publik</label>
+    <div class="dlg-actions full"><button type="button" class="btn" id="cancelReferee">Batal</button><button class="btn primary">Simpan profil</button></div></form>`);
+  $('#cancelReferee').onclick=closeDlg;
+  $('#frmReferee').onsubmit=async e=>{e.preventDefault();const fd=new FormData(e.target);const payload={full_name:String(fd.get('full_name')).trim(),license_number:String(fd.get('license_number')||'').trim()||null,authority_level:fd.get('authority_level'),specialization:String(fd.get('specialization')||'').trim()||null,license_year:Number(fd.get('license_year'))||null,photo_url:String(fd.get('photo_url')||'').trim()||null,public_bio:String(fd.get('public_bio')||'').trim()||null,is_active:fd.get('is_active')==='on'};try{await api.saveReferee(payload,id);closeDlg();await renderWasit();toast('Profil wasit/juri berhasil disimpan.');}catch(err){toast('Gagal menyimpan: '+err.message,true);}};
 }
 
 /* ---------- Struktur Pengurus (Pimwil) ---------- */
@@ -717,14 +780,14 @@ function openAccount() {
 }
 
 /* ---------- Navigasi & event ---------- */
-const RENDER = { beranda: renderBeranda, pengurus: renderPengurus, pimda: renderPimda, anggota: renderAnggota, kegiatan: () => renderPublicPage('kegiatan'), berita: () => renderPublicPage('berita') };
+const RENDER = { beranda: renderBeranda, pengurus: renderPengurus, pimda: renderPimda, anggota: renderAnggota, kegiatan: () => renderPublicPage('kegiatan'), berita: () => renderPublicPage('berita'), wasit: renderWasit };
 function show(v) {
   if (!RENDER[v]) v = 'beranda';
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'v-' + v));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.v === v));
   RENDER[v]();
   const old=document.querySelector('.view-back');if(old)old.remove();
-  if(v!=='beranda'){const bar=document.createElement('div');bar.className='view-back';bar.innerHTML='<button type="button" class="btn back-btn" id="backHome">← Kembali ke Beranda</button><span>Portal PW VIII / '+({pengurus:'Struktur Pengurus',pimda:'Pimpinan Daerah',anggota:'Pencarian Anggota',kegiatan:'Informasi Kegiatan',berita:'Berita & Pengumuman'}[v]||v)+'</span>';document.querySelector('main').prepend(bar);$('#backHome').onclick=()=>{location.hash='#beranda';};}
+  if(v!=='beranda'){const bar=document.createElement('div');bar.className='view-back';bar.innerHTML='<button type="button" class="btn back-btn" id="backHome">← Kembali ke Beranda</button><span>Portal PW VIII / '+({pengurus:'Struktur Pengurus',pimda:'Pimpinan Daerah',anggota:'Pencarian Anggota',kegiatan:'Informasi Kegiatan',berita:'Berita & Pengumuman',wasit:'Profil Wasit & Juri'}[v]||v)+'</span>';document.querySelector('main').prepend(bar);$('#backHome').onclick=()=>{location.hash='#beranda';};}
   closeNavDrawer();
 }
 const rerender = () => { if (api) show((location.hash || '#beranda').slice(1)); };
@@ -732,9 +795,11 @@ function closeNavDrawer(){const n=$('#nav'),b=$('#menuToggle'),shade=$('#navShad
 function initNavigation(){const b=$('#menuToggle'),n=$('#nav'),shade=$('#navShade');if(!b||!n)return;b.addEventListener('click',()=>{const open=!n.classList.contains('open');n.classList.toggle('open',open);shade?.classList.toggle('show',open);b.setAttribute('aria-expanded',String(open));});shade?.addEventListener('click',closeNavDrawer);n.querySelectorAll('a[data-v]').forEach(a=>a.addEventListener('click',()=>{if(location.hash===a.getAttribute('href'))show(a.dataset.v);closeNavDrawer();}));}
 
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-add],[data-edit],[data-del],[data-detail],[data-pimdadetail],[data-filterpimda],[data-filtercabang],[data-filterunit]'); if (!t) return;
+  const t = e.target.closest('[data-add],[data-edit],[data-del],[data-detail],[data-pimdadetail],[data-filterpimda],[data-filtercabang],[data-filterunit],[data-referee-edit],[data-referee-del]'); if (!t) return;
   const d = t.dataset;
-  if (d.add) openForm(d.add, null, d.add === 'pengurus' ? { pimda_id: d.pimda || null } : d.add === 'cabang' ? { pimda_id: d.pimda } : d.add === 'unit' ? { cabang_id: d.cabang } : d.add === 'anggota' ? { pimda_id: isAdmin() ? S.pimda : myPimda(), cabang_id: S.cabang || null, unit_id: S.unit || null } : {});
+  if(d.refereeEdit) openRefereeForm(d.refereeEdit);
+  else if(d.refereeDel){if(confirm('Hapus profil wasit/juri ini?'))api.deleteReferee(d.refereeDel).then(()=>renderWasit()).then(()=>toast('Profil dihapus.')).catch(e=>toast(e.message,true));}
+  else if (d.add) openForm(d.add, null, d.add === 'pengurus' ? { pimda_id: d.pimda || null } : d.add === 'cabang' ? { pimda_id: d.pimda } : d.add === 'unit' ? { cabang_id: d.cabang } : d.add === 'anggota' ? { pimda_id: isAdmin() ? S.pimda : myPimda(), cabang_id: S.cabang || null, unit_id: S.unit || null } : {});
   else if (d.edit) openForm(d.edit, d.id);
   else if (d.del) delItem(d.del, d.id);
   else if (d.pimdadetail) openPimdaDetail(d.pimdadetail);
