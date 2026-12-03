@@ -148,6 +148,7 @@
               <form id="activityForm" class="content-form">
                 <label>Nama kegiatan<input name="title" required maxlength="180"></label>
                 <label>Lokasi<input name="location" maxlength="180"></label>
+                <label class="full">URL Foto Sampul<input name="cover_url" type="url" placeholder="https://..."></label>
                 <label>Waktu<input name="starts_at" type="datetime-local"></label>
                 <label>Deskripsi<textarea name="description" rows="3"></textarea></label>
                 <label class="check-label"><input name="published" type="checkbox"> Publikasikan sekarang</label>
@@ -160,6 +161,7 @@
               <form id="announcementForm" class="content-form">
                 <label>Judul<input name="title" required maxlength="180"></label>
                 <label>Ringkasan<input name="summary" maxlength="300"></label>
+                <label class="full">URL Foto Sampul<input name="cover_url" type="url" placeholder="https://..."></label>
                 <label>Isi berita<textarea name="body" rows="4"></textarea></label>
                 <label class="check-label"><input name="published" type="checkbox"> Publikasikan sekarang</label>
                 <button class="primary" type="submit">Simpan berita</button>
