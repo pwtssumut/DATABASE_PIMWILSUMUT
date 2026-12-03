@@ -29,8 +29,8 @@ const thisYear = () => new Date().getFullYear();
 const tkGroups = cur => (D.config.jenjang || []).map(g => `<optgroup label="${esc(g.nama)}">${g.tingkatan.map(t => `<option value="${esc(t.nama)}" ${t.nama === cur ? 'selected' : ''}>${esc(t.nama + (t.alias ? ' — ' + t.alias : '') + (t.singkatan ? ` (${t.singkatan})` : ''))}</option>`).join('')}</optgroup>`).join('');
 
 /* ---------- Hak akses di sisi tampilan (penjaga sebenarnya: database) ---------- */
-const isAdmin = () => !!ME && ME.role === 'admin';
-const isPimdaUser = () => !!ME && ME.role === 'pimda';
+const isAdmin = () => !!ME && ['admin','super_admin'].includes(ME.role);
+const isPimdaUser = () => !!ME && ['pimda','pimda_admin'].includes(ME.role);
 const myPimda = () => (ME && ME.pimda_id) || '';
 const canPimda = id => !!id && (isAdmin() || (isPimdaUser() && myPimda() === id));
 const canEditPengurus = p => p.pimda_id ? canPimda(p.pimda_id) : isAdmin();
@@ -53,16 +53,17 @@ function makeSupabaseApi() {
   const must = r => { if (r.error) throw new Error(r.error.message); return r.data; };
   const clean = s => String(s || '').replace(/[,()%*\\]/g, ' ').trim();
   const ANG_PUB = 'id,nama,nia,jk,pimda_id,cabang_id,unit_id,tingkatan,status,tahun_bergabung,foto_path,riwayat,updated_at';
+  const phoneLoginEmail = value => { let n=String(value||'').replace(/[^0-9]/g,''); if(n.startsWith('0')) n='62'+n.slice(1); else if(n.startsWith('8')) n='62'+n; if(!n.startsWith('62')) throw new Error('Gunakan nomor HP Indonesia, misalnya 085223070463.'); return n+'@login.simts-pw8-sumut.id'; };
   const strip = o => { const { id, updated_at, ...rest } = o; return [id, rest]; };
   return {
     async profile() {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) return null;
-      const r = await sb.from('profiles').select('role,pimda_id,nama').eq('user_id', session.user.id).maybeSingle();
+      const r = await sb.from('profiles').select('full_name,phone,role,status,organization_id').eq('id', session.user.id).maybeSingle();
       must(r);
-      return r.data ? { ...r.data, email: session.user.email } : { role: 'none', email: session.user.email };
+      return r.data ? { ...r.data, nama:r.data.full_name, email:session.user.email } : { role:'none', email:session.user.email };
     },
-    async signIn(email, password) { must(await sb.auth.signInWithPassword({ email, password })); },
+    async signIn(phone, password) { must(await sb.auth.signInWithPassword({ email: phoneLoginEmail(phone), password })); },
     async signOut() { await sb.auth.signOut(); },
     async changePassword(pw) { must(await sb.auth.updateUser({ password: pw })); },
     async stats() { return must(await sb.rpc('statistik')); },
@@ -198,13 +199,15 @@ async function loadAll() {
 async function afterChange() { await loadAll(); refreshAuth(); rerender(); }
 async function syncSession() {
   ME = await api.profile();
+  if (ME && ME.status && ME.status !== 'approved') { await api.signOut(); ME = null; throw new Error('Akun belum disetujui atau sedang dinonaktifkan oleh Super Admin PW VIII.'); }
   S.pimda = isPimdaUser() ? myPimda() : '';
   S.page = 1;
-  await loadAll(); refreshAuth(); rerender();
+  try { await loadAll(); } catch (e) { console.warn('Modul data lama belum tersambung ke skema SIMTS baru:',e); }
+  refreshAuth(); rerender();
 }
 function refreshAuth() {
   const b = $('#btnAuth');
-  b.textContent = !ME ? 'Masuk' : '👤 ' + (isAdmin() ? 'Admin Pimwil' : isPimdaUser() ? pimdaName(ME.pimda_id) : (ME.email || 'Akun'));
+  b.textContent = !ME ? 'Masuk' : '👤 ' + (isAdmin() ? 'Super Admin PW VIII' : isPimdaUser() ? (ME.nama || 'Admin Pimda') : (ME.nama || 'Akun'));
 }
 
 /* ---------- Beranda ---------- */
@@ -674,7 +677,7 @@ function openLogin() {
   dialog(`<h3>Masuk</h3>
     <p class="sub" style="margin-top:0">Khusus admin Pimwil dan operator Pimda. Pengunjung umum tidak perlu masuk untuk melihat dan mencari data.</p>
     <form id="frm" class="frm">
-      <label class="full">Email<input name="email" type="email" required autocomplete="username"></label>
+      <label class="full">Nomor HP<input name="phone" type="tel" inputmode="tel" placeholder="085223070463" required autocomplete="username"></label>
       <label class="full">Kata sandi<input name="password" type="password" required autocomplete="current-password"></label>
       <div class="dlg-actions" style="grid-column:1/-1"><button type="button" class="btn" id="cx">Batal</button><button class="btn primary">Masuk</button></div>
     </form>
@@ -685,17 +688,17 @@ function openLogin() {
     const o = Object.fromEntries(new FormData(e.target));
     const btn = e.target.querySelector('button.primary'); btn.disabled = true; btn.textContent = 'Memeriksa...';
     try {
-      await api.signIn(o.email.trim(), o.password);
+      await api.signIn(o.phone.trim(), o.password);
       await syncSession(); closeDlg();
-      if (ME && ME.role === 'none') toast('Akun berhasil masuk, tetapi belum dihubungkan ke Pimda. Hubungi admin Pimwil.', true);
-      else toast('Berhasil masuk.');
-    } catch (err) { toast(/invalid login/i.test(err.message) ? 'Email atau kata sandi salah.' : err.message, true); btn.disabled = false; btn.textContent = 'Masuk'; }
+      if (ME && ME.role === 'none') toast('Akun berhasil masuk, tetapi profil belum dibuat. Hubungi Super Admin PW VIII.', true);
+      else toast('Berhasil masuk sebagai ' + (isAdmin() ? 'Super Admin PW VIII.' : isPimdaUser() ? 'Admin Pimda.' : 'pengelola organisasi.'));
+    } catch (err) { toast(/invalid login/i.test(err.message) ? 'Nomor HP atau kata sandi salah.' : err.message, true); btn.disabled = false; btn.textContent = 'Masuk'; }
   };
 }
 function openAccount() {
-  const peran = isAdmin() ? 'Admin Pimwil (akses penuh)' : isPimdaUser() ? 'Operator ' + pimdaName(myPimda()) : 'Belum dihubungkan ke Pimda';
+  const peran = isAdmin() ? 'Super Admin PW VIII (akses penuh)' : isPimdaUser() ? 'Admin Pimda' : ME.role;
   dialog(`<h3>Akun Saya</h3>
-    <dl class="kv"><dt>Email</dt><dd>${esc(ME.email || '-')}</dd><dt>Peran</dt><dd>${esc(peran)}</dd></dl>
+    <dl class="kv"><dt>Nama</dt><dd>${esc(ME.nama || '-')}</dd><dt>Nomor HP</dt><dd>${esc(ME.phone || '-')}</dd><dt>Peran</dt><dd>${esc(peran)}</dd><dt>Status</dt><dd>${esc(ME.status || '-')}</dd></dl>
     <h4 class="hh">Ganti kata sandi</h4>
     <form id="frm" class="frm">
       <label class="full">Kata sandi baru (minimal 8 karakter)<input name="pw" type="password" minlength="8" required autocomplete="new-password"></label>
