@@ -66,6 +66,7 @@ function makeSupabaseApi() {
     async signOut() { await sb.auth.signOut(); },
     async changePassword(pw) { must(await sb.auth.updateUser({ password: pw })); },
     async stats() { return must(await sb.rpc('statistik')); },
+    async publicContent(table) { return must(await sb.from(table).select('*').eq('published', true).order(table === 'activities' ? 'starts_at' : 'published_at', { ascending: false }).limit(8)); },
 
     async listPimda() { return must(await sb.from('pimda_publik').select('*').order('urut')); },
     async getPimda(id) { return must(await sb.from('pimda').select('*').eq('id', id).single()); },
@@ -208,33 +209,37 @@ function refreshAuth() {
 
 /* ---------- Beranda ---------- */
 function renderBeranda() {
-  const st = D.stats, known = TK().map(t => t.nama);
-  const perPimda = D.pimda.map(p => [p.nama, st.per_pimda[p.id] || 0]).sort((a, b) => b[1] - a[1]);
-  const perTk = known.map(n => [n, st.per_tingkatan[n] || 0]);
-  Object.entries(st.per_tingkatan).forEach(([n, c]) => { if (!known.includes(n)) perTk.push([n || '(kosong)', c]); });
-  const perJen = (D.config.jenjang || []).map(g => [g.nama, g.tingkatan.reduce((s, t) => s + (st.per_tingkatan[t.nama] || 0), 0)]);
-  const jk = [['Laki-laki', st.per_jk.L || 0], ['Perempuan', st.per_jk.P || 0]];
-  const target = D.config.jumlah_pimda_target || 23;
-  $('#v-beranda').innerHTML = `
-    <div class="hero"><img src="logo.png" alt="Logo Tapak Suci"><div><h2>Database Pimpinan Wilayah VIII</h2><p>Tapak Suci Putera Muhammadiyah &middot; Provinsi Sumatera Utara</p></div></div>
-    <div class="searchbox"><input type="search" id="hq" placeholder="🔍 Cari nama atau NIA anggota..." autocomplete="off" aria-label="Cari anggota"><div id="hres"></div></div>
-    <div class="grid stats">
-      <div class="stat"><b>${st.total}</b><span>Total anggota</span></div>
-      <div class="stat"><b>${st.aktif}</b><span>Anggota aktif</span></div>
-      <div class="stat"><b>${D.pimda.length}<small style="font-size:1rem;color:var(--mute)"> / ${target}</small></b><span>Pimpinan Daerah</span></div>
-      <div class="stat"><b>${D.cabang.length}</b><span>Pimpinan Cabang</span></div>
-      <div class="stat"><b>${D.unit.length}</b><span>Unit Latihan</span></div>
-      <div class="stat"><b>${D.pengurus.filter(p => !p.pimda_id).length}</b><span>Pengurus Pimwil</span></div>
-    </div>
-    <div class="grid two">
-      <div class="card"><h3>Anggota per Pimpinan Daerah</h3>${bars(perPimda)}</div>
-      <div>
-        <div class="card" style="margin-bottom:14px"><h3>Anggota per Jenjang</h3>${bars(perJen)}</div>
-        <div class="card" style="margin-bottom:14px"><h3>Anggota per Tingkatan</h3>${bars(perTk)}</div>
-        <div class="card"><h3>Jenis Kelamin</h3>${bars(jk)}</div>
-      </div>
-    </div>`;
-  wireSearch();
+  const st=D.stats,known=TK().map(t=>t.nama);
+  const perPimda=D.pimda.map(p=>[p.nama,st.per_pimda[p.id]||0]).sort((a,b)=>b[1]-a[1]);
+  const perTk=known.map(n=>[n,st.per_tingkatan[n]||0]);
+  Object.entries(st.per_tingkatan).forEach(([n,c])=>{if(!known.includes(n))perTk.push([n||'(kosong)',c]);});
+  const perJen=(D.config.jenjang||[]).map(g=>[g.nama,g.tingkatan.reduce((sum,t)=>sum+(st.per_tingkatan[t.nama]||0),0)]);
+  const jk=[['Laki-laki',st.per_jk.L||0],['Perempuan',st.per_jk.P||0]],target=D.config.jumlah_pimda_target||23;
+  $('#v-beranda').innerHTML=`
+    <div class="hero hero-home"><div class="hero-copy"><span class="eyebrow">PIMPINAN WILAYAH VIII · SUMATERA UTARA</span><h2>Selamat Datang di Portal Resmi Tapak Suci Sumatera Utara</h2><p>Sistem informasi organisasi, data anggota, kegiatan, dan berita Pimpinan Wilayah VIII.</p><div class="hero-actions"><a class="btn gold" href="#pimda">Jelajahi Pimda</a><a class="btn hero-outline" href="#anggota">Cari Anggota</a></div></div><img src="logo.png" alt="Logo Tapak Suci"></div>
+    <div class="searchbox"><input type="search" id="hq" placeholder="Cari nama atau NIA anggota..." autocomplete="off" aria-label="Cari anggota"><div id="hres"></div></div>
+    <div class="grid stats"><div class="stat"><b>${st.total}</b><span>Total anggota</span></div><div class="stat"><b>${st.aktif}</b><span>Anggota aktif</span></div><div class="stat"><b>${D.pimda.length}<small style="font-size:1rem;color:var(--mute)"> / ${target}</small></b><span>Pimpinan Daerah</span></div><div class="stat"><b>${D.cabang.length}</b><span>Pimpinan Cabang</span></div><div class="stat"><b>${D.unit.length}</b><span>Unit Latihan</span></div></div>
+    <div class="home-section-head"><div><span class="eyebrow">KABAR TERBARU</span><h2>Berita & Informasi</h2></div><a href="#berita">Lihat semua berita →</a></div>
+    <div id="homeNews" class="content-cards"><div class="empty">Memuat berita...</div></div>
+    <div class="home-section-head"><div><span class="eyebrow">AGENDA ORGANISASI</span><h2>Kegiatan Mendatang</h2></div><a href="#kegiatan">Lihat semua kegiatan →</a></div>
+    <div id="homeActivities" class="content-cards"><div class="empty">Memuat kegiatan...</div></div>
+    <div class="grid two home-stats"><div class="card"><h3>Anggota per Pimpinan Daerah</h3>${bars(perPimda)}</div><div><div class="card" style="margin-bottom:14px"><h3>Anggota per Jenjang</h3>${bars(perJen)}</div><div class="card" style="margin-bottom:14px"><h3>Anggota per Tingkatan</h3>${bars(perTk)}</div><div class="card"><h3>Jenis Kelamin</h3>${bars(jk)}</div></div></div>`;
+  wireSearch();loadHomeContent();
+}
+async function loadHomeContent(){
+  if(!api?.publicContent)return;
+  try{
+    const [news,events]=await Promise.all([api.publicContent('announcements'),api.publicContent('activities')]);
+    const cards=(rows,type)=>rows.length?rows.map(x=>`<article class="content-card">${x.cover_url?`<img src="${esc(x.cover_url)}" alt="" loading="lazy">`:'<div class="content-placeholder">TAPAK SUCI</div>'}<div class="content-card-body"><span class="content-kind">${type==='news'?'BERITA':'KEGIATAN'}</span><h3>${esc(x.title)}</h3><p>${esc(x.summary||x.description||x.location||'Informasi resmi Pimpinan Wilayah VIII.')}</p><small>${x.published_at||x.starts_at?new Date(x.published_at||x.starts_at).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'}):''}</small></div></article>`).join(''):'<div class="empty">Belum ada informasi yang dipublikasikan.</div>';
+    if($('#homeNews'))$('#homeNews').innerHTML=cards(news,'news');
+    if($('#homeActivities'))$('#homeActivities').innerHTML=cards(events,'activity');
+  }catch(e){if($('#homeNews'))$('#homeNews').innerHTML='<div class="empty">Informasi belum dapat dimuat.</div>';if($('#homeActivities'))$('#homeActivities').innerHTML='';}
+}
+async function renderPublicPage(kind){
+  const news=kind==='berita',title=news?'Berita & Pengumuman':'Informasi Kegiatan',table=news?'announcements':'activities',id=news?'v-berita':'v-kegiatan';
+  const el=$('#'+id);el.innerHTML='<div class="page-heading"><span class="eyebrow">PIMPINAN WILAYAH VIII</span><h2>'+title+'</h2><p class="sub">Informasi resmi Tapak Suci Sumatera Utara.</p></div><div class="content-cards"><div class="empty">Memuat informasi...</div></div>';
+  try{const rows=await api.publicContent(table);const cards=rows.length?rows.map(x=>'<article class="content-card">'+(x.cover_url?'<img src="'+esc(x.cover_url)+'" alt="" loading="lazy">':'<div class="content-placeholder">TAPAK SUCI</div>')+'<div class="content-card-body"><span class="content-kind">'+(news?'BERITA':'KEGIATAN')+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.body||x.description||x.summary||'')+'</p><small>'+esc(x.location||'')+'</small></div></article>').join(''):'<div class="empty">Belum ada informasi yang dipublikasikan.</div>';
+  el.querySelector('.content-cards').innerHTML=cards;}catch(e){el.querySelector('.content-cards').innerHTML='<div class="empty">Informasi belum dapat dimuat.</div>';}
 }
 function wireSearch() {
   const inp = $('#hq'); if (!inp) return;
@@ -707,14 +712,19 @@ function openAccount() {
 }
 
 /* ---------- Navigasi & event ---------- */
-const RENDER = { beranda: renderBeranda, pengurus: renderPengurus, pimda: renderPimda, anggota: renderAnggota };
+const RENDER = { beranda: renderBeranda, pengurus: renderPengurus, pimda: renderPimda, anggota: renderAnggota, kegiatan: () => renderPublicPage('kegiatan'), berita: () => renderPublicPage('berita') };
 function show(v) {
   if (!RENDER[v]) v = 'beranda';
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'v-' + v));
   document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.v === v));
   RENDER[v]();
+  const old=document.querySelector('.view-back');if(old)old.remove();
+  if(v!=='beranda'){const bar=document.createElement('div');bar.className='view-back';bar.innerHTML='<button type="button" class="btn back-btn" id="backHome">← Kembali ke Beranda</button><span>Portal PW VIII / '+({pengurus:'Struktur Pengurus',pimda:'Pimpinan Daerah',anggota:'Pencarian Anggota',kegiatan:'Informasi Kegiatan',berita:'Berita & Pengumuman'}[v]||v)+'</span>';document.querySelector('main').prepend(bar);$('#backHome').onclick=()=>{location.hash='#beranda';};}
+  closeNavDrawer();
 }
 const rerender = () => { if (api) show((location.hash || '#beranda').slice(1)); };
+function closeNavDrawer(){const n=$('#nav'),b=$('#menuToggle'),shade=$('#navShade');if(n)n.classList.remove('open');if(shade)shade.classList.remove('show');if(b)b.setAttribute('aria-expanded','false');}
+function initNavigation(){const b=$('#menuToggle'),n=$('#nav'),shade=$('#navShade');if(!b||!n)return;b.addEventListener('click',()=>{const open=!n.classList.contains('open');n.classList.toggle('open',open);shade?.classList.toggle('show',open);b.setAttribute('aria-expanded',String(open));});shade?.addEventListener('click',closeNavDrawer);n.querySelectorAll('a[data-v]').forEach(a=>a.addEventListener('click',()=>{if(location.hash===a.getAttribute('href'))show(a.dataset.v);closeNavDrawer();}));}
 
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-add],[data-edit],[data-del],[data-detail],[data-pimdadetail],[data-filterpimda],[data-filtercabang],[data-filterunit]'); if (!t) return;
@@ -739,6 +749,7 @@ function showSetup() {
     <p>Buka berkas <b>config.js</b> lalu isi <code>SUPABASE_URL</code> dan <code>SUPABASE_ANON_KEY</code> sesuai proyek Supabase Anda. Langkah lengkap ada di <b>README.md</b>.</p></div>`;
 }
 async function boot() {
+  initNavigation();
   try { D.config = { ...D.config, ...(await (await fetch('tingkatan.json?t=' + Date.now())).json()) }; } catch { /* pakai bawaan */ }
   api = window.API_OVERRIDE || makeSupabaseApi();
   if (!api) return showSetup();
