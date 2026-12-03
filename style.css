@@ -653,3 +653,240 @@ dialog{border-radius:7px}
 /* Link sumber berita / informasi terkait */
 .content-source-link{display:inline-flex;align-items:center;gap:5px;margin-top:10px;padding:7px 11px;border-radius:7px;background:#fff4cf;border:1px solid #e2c66c;color:#79131d;font-size:.8rem;font-weight:800;text-decoration:none}
 .content-source-link:hover{background:#f7e4a4;text-decoration:underline}
+
+
+/* =========================================================
+   VISUAL ENHANCEMENT — MERAH, EMAS & ORNAMEN TAPAK SUCI
+   Lapisan visual; tidak mengubah fungsi atau struktur aplikasi.
+========================================================= */
+:root{
+  --ts-red:#790d19;
+  --ts-red-deep:#3f0710;
+  --ts-red-bright:#b51f2b;
+  --ts-gold:#d6ad4d;
+  --ts-gold-light:#f4df9d;
+  --ts-cream:#fffaf0;
+  --ts-shadow:0 14px 36px rgba(66,15,22,.10);
+}
+body{
+  position:relative;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 8% 12%,rgba(214,173,77,.13),transparent 28rem),
+    radial-gradient(ellipse at 92% 36%,rgba(181,31,43,.075),transparent 32rem),
+    linear-gradient(135deg,#fffdf8 0%,#f7f1e7 48%,#fff 100%);
+}
+body:before{
+  content:"";
+  position:fixed;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  opacity:.16;
+  background-image:
+    repeating-linear-gradient(45deg,transparent 0 24px,rgba(151,105,33,.12) 25px,transparent 26px 48px),
+    repeating-linear-gradient(-45deg,transparent 0 24px,rgba(151,105,33,.08) 25px,transparent 26px 48px);
+  mask-image:linear-gradient(to bottom,black,transparent 78%);
+}
+body:after{
+  content:"";
+  position:fixed;
+  z-index:-1;
+  pointer-events:none;
+  width:min(52vw,560px);
+  height:min(52vw,560px);
+  right:-210px;
+  bottom:-190px;
+  opacity:.045;
+  background:url("logo.png") center/contain no-repeat;
+  filter:grayscale(1);
+}
+.utility-bar{
+  background:linear-gradient(100deg,#30060d,#650b17 55%,#8e1420);
+  border-bottom:1px solid rgba(244,223,157,.35);
+}
+.top{
+  background:linear-gradient(110deg,rgba(255,255,255,.98),rgba(255,250,240,.97));
+  border-bottom:3px solid transparent;
+  border-image:linear-gradient(90deg,#8d111d,#d6ad4d,#f4df9d,#8d111d) 1;
+  box-shadow:0 8px 26px rgba(57,12,20,.10);
+  backdrop-filter:blur(14px);
+}
+.brand h1{color:#6d0c18;text-shadow:0 1px 0 #fff}
+.logo{border-radius:0;border:0;background:transparent;filter:drop-shadow(0 4px 7px rgba(116,15,27,.22))}
+.menu-toggle{
+  border-color:#ead9b3;
+  background:linear-gradient(145deg,#fff,#fff8e8);
+  box-shadow:0 4px 12px rgba(101,11,23,.08);
+}
+.menu-toggle span{background:linear-gradient(90deg,#790d19,#c39a3d)}
+.top .nav-drawer{
+  background:
+    radial-gradient(circle at 100% 0,rgba(214,173,77,.13),transparent 17rem),
+    linear-gradient(165deg,#fffdf8,#fff 68%);
+  border-right:3px solid var(--ts-gold);
+}
+.top .nav-drawer:before{
+  content:"PIMPINAN WILAYAH VIII";
+  position:absolute;
+  top:30px;left:24px;
+  color:#8b1821;
+  font:700 .72rem Georgia,serif;
+  letter-spacing:.16em;
+}
+.top .nav-drawer a{
+  border:1px solid rgba(214,173,77,.20);
+  box-shadow:0 2px 8px rgba(66,15,22,.025);
+}
+.top .nav-drawer a.active,.top .nav-drawer a:hover{
+  color:#fff;
+  border-color:#9b1723;
+  background:linear-gradient(105deg,#5a0812,#a71925 70%,#c69a3e);
+  box-shadow:0 7px 18px rgba(105,10,24,.19);
+}
+main{position:relative}
+.hero,.hero-home{
+  isolation:isolate;
+  border:1px solid rgba(244,223,157,.35);
+  border-left:5px solid #e0b64e;
+  border-radius:18px;
+  background-color:#610b17;
+  background-image:
+    radial-gradient(circle at 85% 18%,rgba(255,218,124,.19),transparent 13rem),
+    linear-gradient(112deg,rgba(47,5,13,.97) 0%,rgba(105,9,22,.94) 55%,rgba(151,25,34,.86) 100%);
+  box-shadow:0 18px 42px rgba(64,8,18,.20),inset 0 1px 0 rgba(255,255,255,.12);
+}
+.hero:before,.hero-home:before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  inset:0;
+  pointer-events:none;
+  opacity:.13;
+  background:
+    repeating-linear-gradient(45deg,transparent 0 27px,rgba(255,224,145,.30) 28px,transparent 29px 54px),
+    repeating-linear-gradient(-45deg,transparent 0 27px,rgba(255,224,145,.20) 28px,transparent 29px 54px);
+  mask-image:linear-gradient(110deg,transparent 8%,black 100%);
+}
+.hero:after,.hero-home:after{
+  border-color:rgba(244,213,133,.30);
+  box-shadow:0 0 0 22px rgba(244,213,133,.055),0 0 0 48px rgba(244,213,133,.035),0 0 0 78px rgba(244,213,133,.025);
+}
+.hero h2,.hero-home h2{color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.22)}
+.hero p,.hero-home p{color:#fff4dd}
+.hero img,.hero-home img{filter:drop-shadow(0 0 9px rgba(255,221,130,.65)) drop-shadow(0 7px 13px rgba(0,0,0,.32))}
+.eyebrow{color:#bd9137}
+.hero-home .eyebrow{color:#f4d98c}
+h2{color:#74101a}
+.home-section-head{
+  position:relative;
+  padding:0 0 12px;
+  border-bottom:1px solid rgba(177,132,48,.27);
+}
+.home-section-head:after{
+  content:"";
+  position:absolute;
+  bottom:-2px;left:0;
+  width:76px;height:3px;
+  background:linear-gradient(90deg,#8a101c,#e1b84f);
+  border-radius:9px;
+}
+.home-section-head h2{color:#6e0b17}
+.stat,.card,.person,.content-card,.member-public-card,.admin-stat,.admin-row{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(190,157,92,.28);
+  border-radius:13px;
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(255,251,241,.96));
+  box-shadow:0 8px 22px rgba(62,22,22,.055),inset 0 1px 0 rgba(255,255,255,.9);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;
+}
+.stat:before,.card:before,.person:before,.content-card:before{
+  content:"";
+  position:absolute;
+  top:0;right:0;
+  width:78px;height:78px;
+  pointer-events:none;
+  opacity:.20;
+  background:linear-gradient(135deg,transparent 49%,rgba(214,173,77,.30) 50%,transparent 52%);
+}
+.stat:hover,.card:hover,.person:hover,.content-card:hover,.member-public-card:hover{
+  transform:translateY(-3px);
+  border-color:rgba(194,148,55,.55);
+  box-shadow:0 15px 32px rgba(62,22,22,.10);
+}
+.stat{border-top:3px solid #d6ad4d}
+.stat b{color:#81111d}
+.card h3,.content-card h3{color:#79101b}
+.content-card{border-radius:14px}
+.content-card>img,.content-placeholder{height:205px}
+.content-placeholder{background:
+  radial-gradient(circle at 80% 15%,rgba(255,225,145,.28),transparent 9rem),
+  repeating-linear-gradient(45deg,transparent 0 20px,rgba(255,255,255,.055) 21px,transparent 22px 42px),
+  linear-gradient(130deg,#410710,#8d1420 65%,#c49a3f)}
+.content-card-body{background:linear-gradient(180deg,#fff 0%,#fffaf0 100%)}
+.news-gallery{background:#fffaf0}
+.content-source-link{
+  background:linear-gradient(110deg,#fff5d7,#f4e0a5);
+  border:1px solid #d8b65f;
+  color:#71101b;
+  box-shadow:0 3px 9px rgba(104,63,10,.08);
+}
+.btn{
+  border-radius:8px;
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 5px 13px rgba(69,13,22,.12)}
+.btn.primary{
+  background:linear-gradient(110deg,#650b17,#a71925 72%,#bb8e35);
+  border:1px solid #8e1822;
+  box-shadow:0 5px 13px rgba(105,10,24,.16);
+}
+.btn.gold{
+  background:linear-gradient(110deg,#e8c76f,#c49a3f);
+  border-color:#c49a3f;color:#48101a;
+}
+.btn.ghost{background:linear-gradient(110deg,#750e1a,#a71925);border-color:#8f1722}
+.searchbox input,.toolbar input,.toolbar select,.frm input,.frm select,.frm textarea{
+  border-radius:9px;
+  border-color:#e4d7bd;
+  background:rgba(255,255,255,.95);
+}
+.searchbox input:focus,.toolbar input:focus,.frm input:focus,.frm textarea:focus{
+  outline:0;
+  border-color:#c79b3f;
+  box-shadow:0 0 0 3px rgba(214,173,77,.17);
+}
+.tbl-wrap{border-radius:12px;box-shadow:var(--ts-shadow)}
+th{background:linear-gradient(100deg,#f6edda,#fff8e9);color:#70101a}
+.tag{border-radius:30px}
+footer{
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 90% 0,rgba(214,173,77,.16),transparent 17rem),
+    repeating-linear-gradient(45deg,transparent 0 25px,rgba(255,255,255,.025) 26px,transparent 27px 50px),
+    linear-gradient(110deg,#2d050c,#570914 55%,#780e1a);
+  border-top:3px solid #cba447;
+  box-shadow:0 -8px 26px rgba(56,8,16,.08);
+}
+footer strong{color:#f4d98c}
+footer small{color:#e0cda6}
+dialog{border:1px solid rgba(214,173,77,.45);box-shadow:0 24px 80px rgba(35,5,12,.32)}
+.dlg{background:linear-gradient(145deg,#fff,#fffaf0)}
+.dlg h3{color:#77101b}
+.toast{background:linear-gradient(110deg,#4b0711,#8d1420 70%,#b58b36)}
+/* Hiasan halus pada halaman admin dan panel layanan */
+.admin-tabs .btn{border-radius:9px}
+.admin-stat b{color:#82121e}
+.admin-row{border-left:3px solid #d3aa4c}
+@media(max-width:760px){
+  body:after{width:78vw;height:78vw;right:-36vw;bottom:-20vw;opacity:.035}
+  .hero,.hero-home{border-radius:13px;padding:23px 18px}
+  .content-cards{grid-template-columns:1fr}
+  .content-card>img,.content-placeholder{height:190px}
+  .stat:hover,.card:hover,.person:hover,.content-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;transition:none!important}
+}
