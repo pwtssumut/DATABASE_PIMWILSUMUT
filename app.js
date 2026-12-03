@@ -68,20 +68,30 @@ function makeSupabaseApi() {
     async signOut() { await sb.auth.signOut(); },
     async changePassword(pw) { must(await sb.auth.updateUser({ password: pw })); },
     async stats() {
+      // Jangan membaca tabel members secara langsung dari pengunjung publik.
+      // Ringkasan publik hanya berisi angka agregat dari view member_public_stats.
       const [m,p] = await Promise.all([
-        sb.from('members').select('id,category,belt_level,gender,organization_id,is_active', {count:'exact',head:false}),
+        sb.from('member_public_stats').select('organization_id,belt_level,gender,is_active,member_count'),
         sb.from('organizations').select('id,org_type,name,parent_id').eq('is_active',true)
       ]);
       must(m); must(p);
       const rows=m.data||[], orgs=p.data||[];
       const per_pimda={},per_tingkatan={},per_jk={L:0,P:0};
+      let total=0, aktif=0;
       rows.forEach(x=>{
-        const org=orgs.find(o=>o.id===x.organization_id);
-        if(org){const parent=org.org_type==='pimda'?org.id:org.parent_id;if(parent)per_pimda[parent]=(per_pimda[parent]||0)+1;}
-        if(x.belt_level)per_tingkatan[x.belt_level]=(per_tingkatan[x.belt_level]||0)+1;
-        if(x.gender==='L'||x.gender==='P')per_jk[x.gender]++;
+        const n=Number(x.member_count)||0;
+        total+=n;
+        if(x.is_active)aktif+=n;
+        // Telusuri induk sampai Pimda agar anggota Cabang/Unit masuk ke Pimda yang benar.
+        let parent=orgs.find(o=>o.id===x.organization_id);
+        while(parent && parent.org_type!=='pimda') parent=orgs.find(o=>o.id===parent.parent_id);
+        if(parent)per_pimda[parent.id]=(per_pimda[parent.id]||0)+n;
+        if(x.belt_level)per_tingkatan[x.belt_level]=(per_tingkatan[x.belt_level]||0)+n;
+        const gender=String(x.gender||'').toLowerCase();
+        if(['l','laki-laki','putra','male'].includes(gender))per_jk.L+=n;
+        if(['p','perempuan','putri','female'].includes(gender))per_jk.P+=n;
       });
-      return {total:m.count??rows.length,aktif:rows.filter(x=>x.is_active).length,per_pimda,per_tingkatan,per_jk};
+      return {total,aktif,per_pimda,per_tingkatan,per_jk};
     },
     async publicContent(table) { return must(await sb.from(table).select('*').eq('published', true).order(table === 'activities' ? 'starts_at' : 'published_at', { ascending: false }).limit(8)); },
     async listReferees(manage=false) {
