@@ -890,3 +890,138 @@ dialog{border:1px solid rgba(214,173,77,.45);box-shadow:0 24px 80px rgba(35,5,12
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{scroll-behavior:auto!important;transition:none!important}
 }
+
+
+/* =========================================================
+   TEMA CERAH MERAH-KUNING — SIDEBAR DIPERTEGAS
+   Override visual saja; navigasi dan fungsi tetap sama.
+========================================================= */
+:root{
+ --ts-gold:#ffd21f;
+ --ts-gold-light:#fff08a;
+ --ts-red:#a90018;
+ --ts-red-deep:#56000c;
+ --ts-red-bright:#e21b2d;
+}
+body{
+ background:
+  radial-gradient(ellipse at 8% 8%,rgba(255,210,31,.28),transparent 28rem),
+  radial-gradient(ellipse at 94% 35%,rgba(226,27,45,.13),transparent 32rem),
+  linear-gradient(135deg,#fff9d9 0%,#fffdf4 42%,#fff0b8 100%);
+}
+body:before{
+ opacity:.22;
+ background-image:
+  repeating-linear-gradient(45deg,transparent 0 22px,rgba(184,133,0,.16) 23px,transparent 24px 46px),
+  repeating-linear-gradient(-45deg,transparent 0 22px,rgba(169,0,24,.08) 23px,transparent 24px 46px);
+}
+.utility-bar{
+ background:linear-gradient(90deg,#56000c,#a90018 58%,#e21b2d);
+ color:#fff3a6;border-bottom:3px solid #ffd21f;
+}
+.top{
+ background:linear-gradient(105deg,#fff4a8 0%,#fffdf2 32%,#ffe15a 100%);
+ border-bottom:5px solid #e4ad00;
+ box-shadow:0 8px 25px rgba(110,0,15,.18);
+}
+.brand h1{color:#8c0014;text-shadow:0 1px #fff}
+.brand p{color:#6c2630}
+.logo{filter:drop-shadow(0 3px 6px rgba(125,0,18,.28))}
+.menu-toggle{
+ background:linear-gradient(145deg,#ffdf36,#ffb900);
+ border:2px solid #a90018;
+ box-shadow:0 4px 13px rgba(125,0,18,.2);
+}
+.menu-toggle span{background:#790010;height:3px}
+.top-actions .btn.ghost{
+ color:#fff;background:linear-gradient(110deg,#790010,#d40d25);
+ border:2px solid #ffd21f;box-shadow:0 4px 12px rgba(110,0,15,.2)
+}
+/* Sidebar: merah pekat dengan kuning terang, bukan panel putih */
+.top .nav-drawer{
+ background:
+  radial-gradient(circle at 95% 5%,rgba(255,220,62,.26),transparent 13rem),
+  repeating-linear-gradient(135deg,transparent 0 28px,rgba(255,225,75,.055) 29px,transparent 30px 58px),
+  linear-gradient(160deg,#51000b 0%,#870014 48%,#bd071e 100%);
+ border-right:6px solid #ffd21f;
+ box-shadow:18px 0 45px rgba(48,0,8,.38);
+ padding-top:100px;
+}
+.top .nav-drawer:before{
+ content:"PIMPINAN WILAYAH VIII";
+ top:28px;left:22px;color:#ffe34c;
+ font:800 .78rem Georgia,serif;letter-spacing:.14em;
+ text-shadow:0 2px 5px #390009;
+}
+.top .nav-drawer:after{
+ content:"TAPAK SUCI PUTERA MUHAMMADIYAH";
+ position:absolute;top:49px;left:22px;
+ color:#fff0b0;font-size:.58rem;letter-spacing:.08em;
+}
+.top .nav-drawer a{
+ color:#fff3b0;background:rgba(255,255,255,.055);
+ border:1px solid rgba(255,216,44,.25);
+ border-radius:9px;margin:1px 0;padding:13px 14px;
+ font-weight:700;box-shadow:inset 3px 0 0 rgba(255,210,31,.35);
+}
+.top .nav-drawer a:hover,
+.top .nav-drawer a.active{
+ color:#5b000b;
+ background:linear-gradient(100deg,#ffe34b,#ffc400 75%,#fff08a);
+ border-color:#fff0a0;
+ box-shadow:0 5px 15px rgba(25,0,4,.25),inset 4px 0 0 #fff;
+ transform:translateX(3px);
+}
+.nav-shade{background:rgba(35,0,7,.66)}
+/* Isi halaman lebih berwarna dan aksen kuning lebih dominan */
+main{
+ background:radial-gradient(ellipse at 50% 0,rgba(255,220,65,.12),transparent 55%);
+}
+.hero,.hero-home{
+ background:
+  radial-gradient(circle at 86% 15%,rgba(255,224,65,.36),transparent 15rem),
+  repeating-linear-gradient(45deg,transparent 0 25px,rgba(255,231,120,.10) 26px,transparent 27px 52px),
+  linear-gradient(112deg,#4e000b 0%,#a90018 54%,#e51c2e 100%);
+ border:2px solid #ffd21f;border-left:9px solid #ffda24;
+ box-shadow:0 18px 38px rgba(105,0,15,.25),inset 0 1px rgba(255,255,255,.2);
+}
+.hero:after,.hero-home:after{
+ border-color:rgba(255,225,70,.55);
+ box-shadow:0 0 0 22px rgba(255,215,35,.10),0 0 0 48px rgba(255,215,35,.07),0 0 0 78px rgba(255,215,35,.04);
+}
+.eyebrow,.hero-home .eyebrow{color:#ffe45b}
+.stat,.card,.person,.content-card,.admin-stat,.admin-row{
+ border-color:rgba(199,151,0,.42);
+ background:linear-gradient(145deg,#fff 0%,#fffbe7 100%);
+ box-shadow:0 8px 22px rgba(113,72,0,.09),inset 0 1px #fff;
+}
+.stat{border-top:5px solid #ffd21f}
+.stat b,.admin-stat b{color:#a90018}
+.card h3,.content-card h3{color:#a00017}
+.person{border-top:5px solid #ffd21f}
+.person .role{background:linear-gradient(100deg,#8b0014,#d41429);color:#fff}
+.home-section-head:after{background:linear-gradient(90deg,#e21b2d,#ffd21f)}
+.btn.primary{
+ background:linear-gradient(105deg,#870014,#d41429);
+ border:1px solid #9b0018;color:#fff;
+}
+.btn.gold,.content-source-link{
+ background:linear-gradient(105deg,#ffe34b,#ffc400 70%,#fff08a);
+ border:1px solid #d6a500;color:#62000c;
+}
+.btn.gold{font-weight:800}
+.tag{background:#fff0a6;color:#75000f;border:1px solid #f0cc3b}
+th{background:linear-gradient(100deg,#ffe77a,#fff4bd);color:#78000f}
+tbody tr:hover{background:#fff6c9}
+footer{
+ background:
+  radial-gradient(circle at 90% 0,rgba(255,214,40,.22),transparent 17rem),
+  linear-gradient(110deg,#4d000b,#930016 60%,#c80d25);
+ border-top:5px solid #ffd21f;
+}
+footer strong{color:#ffe45b}
+@media(max-width:760px){
+ .top{background:linear-gradient(110deg,#ffe77a,#fff9dc 48%,#ffc928)}
+ .top .nav-drawer{width:min(320px,88vw)}
+ .top .nav-drawer a{padding:14px}
+}
